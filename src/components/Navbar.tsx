@@ -1,11 +1,9 @@
 "use client";
 
 import React from "react";
-import { Printer, Download, Loader2, Sparkles, Share2 } from "lucide-react";
+import { Download, Loader2, Share2 } from "lucide-react";
 
 interface NavbarProps {
-  onPrint: () => void;
-  onReset: () => void;
   onDownloadPdf?: () => void;
   onMagicFill?: () => void;
   onShare?: () => void;
@@ -14,7 +12,6 @@ interface NavbarProps {
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
-  onPrint,
   onDownloadPdf,
   onMagicFill,
   onShare,
@@ -22,29 +19,27 @@ export const Navbar: React.FC<NavbarProps> = ({
   progressText = "",
 }) => {
   return (
-    <header className="fixed top-2.5 sm:top-3.5 inset-x-0 z-40 px-3 sm:px-6 pointer-events-none no-print pt-[env(safe-area-inset-top,0px)]">
-      <div className="max-w-7xl mx-auto pointer-events-auto rounded-2xl bg-white/88 backdrop-blur-xl border border-indigo-100/90 shadow-sm shadow-indigo-950/5 px-3.5 sm:px-4 h-13 flex items-center justify-between">
-        {/* Left: Brand */}
+    <header className="sticky top-0 z-40 bg-white border-b border-slate-200 no-print pt-[env(safe-area-inset-top,0px)]">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
+        {/* Brand */}
         <div className="flex items-center gap-2.5">
-          <div className="relative w-7 h-7 rounded-lg bg-[#1e1b4b] text-white flex items-center justify-center font-bold text-xs tracking-tight shadow-xs ring-1 ring-amber-400/40">
+          <div className="w-7 h-7 rounded-md bg-[#1e1b4b] text-white flex items-center justify-center font-bold text-xs">
             FP
           </div>
-          <span className="font-bold text-[#1e1b4b] text-sm sm:text-base tracking-tight">
+          <span className="font-bold text-slate-900 text-base tracking-tight">
             FrontPage
           </span>
         </div>
 
-        {/* Right: Actions */}
-        <div className="flex items-center gap-1.5">
+        {/* Actions */}
+        <div className="flex items-center gap-2">
           {onMagicFill && (
             <button
               type="button"
               onClick={onMagicFill}
-              className="min-h-[38px] px-2.5 py-1.5 text-xs font-semibold text-amber-800 bg-amber-50/90 hover:bg-amber-100 border border-amber-200/80 active:scale-[0.97] rounded-xl transition-all flex items-center gap-1.5"
-              title="Fill sample student details"
+              className="min-h-[36px] px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors"
             >
-              <Sparkles className="w-3.5 h-3.5 text-amber-600" />
-              <span className="hidden sm:inline">Sample Data</span>
+              Fill Example
             </button>
           )}
 
@@ -52,39 +47,29 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               type="button"
               onClick={onShare}
-              className="min-h-[38px] px-2.5 py-1.5 text-xs font-semibold text-indigo-700 bg-indigo-50/90 hover:bg-indigo-100 border border-indigo-200/80 active:scale-[0.97] rounded-xl transition-all flex items-center gap-1.5"
-              title="Share FrontPage link"
+              className="min-h-[36px] px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors flex items-center gap-1.5"
+              title="Share website"
             >
-              <Share2 className="w-3.5 h-3.5 text-indigo-600" />
-              <span className="hidden sm:inline">Share</span>
+              <Share2 className="w-3.5 h-3.5" />
+              <span>Share</span>
             </button>
           )}
-
-          <button
-            type="button"
-            onClick={onPrint}
-            className="hidden sm:flex min-h-[38px] px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:text-[#1e1b4b] hover:bg-slate-100 active:scale-[0.97] rounded-xl transition-all items-center gap-1.5"
-            title="Print cover sheet"
-          >
-            <Printer className="w-3.5 h-3.5" />
-            <span>Print</span>
-          </button>
 
           {onDownloadPdf && (
             <button
               type="button"
               onClick={onDownloadPdf}
               disabled={isGenerating}
-              className="hidden lg:flex min-h-[38px] px-4 py-1.5 bg-[#1e1b4b] hover:bg-[#312e81] active:scale-[0.97] text-white rounded-xl text-xs font-semibold items-center gap-1.5 transition-all disabled:opacity-60 shadow-xs"
+              className="hidden lg:flex min-h-[36px] px-4 py-1.5 bg-[#1e1b4b] hover:bg-[#2d296b] text-white rounded-lg text-xs font-semibold items-center gap-1.5 transition-colors disabled:opacity-60"
             >
               {isGenerating ? (
                 <>
-                  <Loader2 className="w-3.5 h-3.5 animate-spin text-amber-300" />
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
                   <span>{progressText || "Exporting..."}</span>
                 </>
               ) : (
                 <>
-                  <Download className="w-3.5 h-3.5 text-amber-300" />
+                  <Download className="w-3.5 h-3.5" />
                   <span>Download PDF</span>
                 </>
               )}

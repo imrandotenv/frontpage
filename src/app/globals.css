@@ -2,7 +2,7 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f5f6fb;
+  --background: #f8fafc;
   --foreground: #0f172a;
 }
 
@@ -14,13 +14,6 @@ html {
 
 body {
   background: var(--background);
-  background-image: radial-gradient(
-    ellipse 85% 45% at 50% 0%,
-    rgba(224, 231, 255, 0.55) 0%,
-    rgba(254, 243, 199, 0.22) 45%,
-    transparent 80%
-  );
-  background-attachment: fixed;
   color: var(--foreground);
   font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -43,27 +36,6 @@ a,
   select {
     font-size: 16px !important;
   }
-}
-
-/* Bento surface helpers */
-.bento-card {
-  background: #ffffff;
-  border: 1px solid rgba(226, 232, 240, 0.9);
-  border-radius: 1.25rem;
-  box-shadow: 0 1px 3px rgba(30, 27, 75, 0.04);
-  transition: border-color 180ms ease, box-shadow 180ms ease;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .bento-card:hover {
-    border-color: rgba(199, 210, 254, 0.95);
-  }
-}
-
-.bento-grid-bg {
-  background-color: #f4f6fb;
-  background-image: radial-gradient(rgba(99, 102, 241, 0.14) 1.1px, transparent 1.1px);
-  background-size: 16px 16px;
 }
 
 .no-scrollbar::-webkit-scrollbar {
@@ -115,7 +87,6 @@ a,
 
   body {
     background: #ffffff !important;
-    background-image: none !important;
     margin: 0 !important;
     padding: 0 !important;
   }

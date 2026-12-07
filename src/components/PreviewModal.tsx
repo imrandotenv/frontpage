@@ -59,21 +59,19 @@ export const PreviewModal: React.FC<PreviewModalProps> = ({
   const hiddenCount = data.hiddenElements?.length || 0;
 
   return (
-    <div className="fixed inset-0 h-[100dvh] z-50 bg-[#0f1024]/75 backdrop-blur-sm flex flex-col justify-between overflow-hidden no-print">
+    <div className="fixed inset-0 h-[100dvh] z-50 bg-slate-950/75 flex flex-col justify-between overflow-hidden no-print">
       {/* Modal Top Bar */}
-      <div className="bg-white/95 backdrop-blur-md border-b border-indigo-100 px-3.5 sm:px-5 pt-[calc(0.75rem+env(safe-area-inset-top,0px))] pb-3 flex items-center justify-between z-10 shadow-xs">
+      <div className="bg-white border-b border-slate-200 px-3.5 sm:px-5 pt-[calc(0.75rem+env(safe-area-inset-top,0px))] pb-3 flex items-center justify-between z-10">
         <div className="flex items-center gap-2.5">
           <button
             type="button"
             onClick={onClose}
-            className="min-h-[40px] min-w-[40px] p-2 rounded-xl text-slate-600 hover:text-[#1e1b4b] hover:bg-indigo-50 transition-colors flex items-center justify-center"
+            className="min-h-[38px] min-w-[38px] p-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 flex items-center justify-center"
             aria-label="Close fullscreen preview"
           >
             <X className="w-4 h-4" />
           </button>
-          <h3 className="font-bold text-[#1e1b4b] text-sm tracking-tight">
-            A4 Preview
-          </h3>
+          <h3 className="font-semibold text-slate-900 text-sm">A4 Preview</h3>
         </div>
 
         {/* Action Buttons */}
@@ -81,16 +79,15 @@ export const PreviewModal: React.FC<PreviewModalProps> = ({
           <button
             type="button"
             onClick={() => setRemoveMode((v) => !v)}
-            className={`min-h-[40px] px-3 py-1.5 rounded-xl transition-all flex items-center gap-1.5 text-xs font-semibold border ${
+            className={`min-h-[38px] px-3 py-1.5 rounded-lg flex items-center gap-1.5 text-xs font-medium border ${
               removeMode
                 ? "bg-rose-50 border-rose-300 text-rose-700"
-                : "text-slate-700 hover:bg-indigo-50 hover:text-indigo-800 border-slate-200"
+                : "text-slate-700 hover:bg-slate-100 border-slate-200"
             }`}
-            title="Click elements on sheet to remove them"
           >
             <Eraser className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">
-              {removeMode ? "Done Removing" : "Remove Items"}
+              {removeMode ? "Done" : "Remove Items"}
             </span>
           </button>
 
@@ -98,8 +95,7 @@ export const PreviewModal: React.FC<PreviewModalProps> = ({
             <button
               type="button"
               onClick={onRestoreAllElements}
-              className="min-h-[40px] px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 text-xs font-semibold flex items-center gap-1"
-              title="Restore removed elements"
+              className="min-h-[38px] px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-medium flex items-center gap-1"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span className="hidden md:inline">Restore ({hiddenCount})</span>
@@ -109,8 +105,7 @@ export const PreviewModal: React.FC<PreviewModalProps> = ({
           <button
             type="button"
             onClick={onPrint}
-            className="min-h-[40px] px-3 py-1.5 text-slate-700 hover:bg-slate-100 rounded-xl transition-colors hidden sm:flex items-center gap-1.5 text-xs font-semibold border border-slate-200"
-            title="Print"
+            className="min-h-[38px] px-3 py-1.5 text-slate-700 hover:bg-slate-100 rounded-lg hidden sm:flex items-center gap-1.5 text-xs font-medium border border-slate-200"
           >
             <Printer className="w-3.5 h-3.5" />
             <span>Print</span>
@@ -119,8 +114,7 @@ export const PreviewModal: React.FC<PreviewModalProps> = ({
           <button
             type="button"
             onClick={onDownloadImage}
-            className="min-h-[40px] px-3 py-1.5 text-slate-700 hover:bg-indigo-50 hover:text-indigo-800 hover:border-indigo-200 rounded-xl transition-colors flex items-center gap-1.5 text-xs font-semibold border border-slate-200"
-            title="Download PNG Image"
+            className="min-h-[38px] px-3 py-1.5 text-slate-700 hover:bg-slate-100 rounded-lg flex items-center gap-1.5 text-xs font-medium border border-slate-200"
           >
             <FileImage className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">PNG</span>
@@ -130,16 +124,16 @@ export const PreviewModal: React.FC<PreviewModalProps> = ({
             type="button"
             onClick={onDownloadPdf}
             disabled={isGenerating}
-            className="min-h-[40px] px-4 py-1.5 bg-[#1e1b4b] hover:bg-[#312e81] text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm active:scale-95 disabled:opacity-75 transition-all"
+            className="min-h-[38px] px-4 py-1.5 bg-[#1e1b4b] hover:bg-[#2d296b] text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 disabled:opacity-75"
           >
             {isGenerating ? (
               <>
-                <Loader2 className="w-3.5 h-3.5 animate-spin text-amber-300" />
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
                 <span>{progressText || "Generating..."}</span>
               </>
             ) : (
               <>
-                <Download className="w-3.5 h-3.5 text-amber-300" />
+                <Download className="w-3.5 h-3.5" />
                 <span>Download PDF</span>
               </>
             )}
@@ -147,7 +141,7 @@ export const PreviewModal: React.FC<PreviewModalProps> = ({
         </div>
       </div>
 
-      {/* Modal Body / Scrollable Canvas Container */}
+      {/* Modal Body */}
       <div className="flex-1 overflow-y-auto overscroll-contain p-4 sm:p-8 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] flex items-center justify-center">
         <div className="w-full max-w-[560px]">
           <A4PaperPreview

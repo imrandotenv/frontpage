@@ -46,7 +46,6 @@ export const ShareModal: React.FC<ShareModalProps> = ({
       setCopied(true);
       setTimeout(() => setCopied(false), 2200);
     } catch {
-      // Fallback copy method
       const input = document.createElement("input");
       input.value = shareUrl;
       document.body.appendChild(input);
@@ -66,7 +65,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
     try {
       await navigator.share({
         title: "FrontPage — Assignment Cover Generator",
-        text: "Create print-ready A4 assignment & lab cover pages in seconds.",
+        text: "Create clean A4 assignment & lab cover pages in seconds.",
         url: shareUrl,
       });
     } catch (err) {
@@ -83,55 +82,50 @@ export const ShareModal: React.FC<ShareModalProps> = ({
       aria-modal="true"
       aria-label="Share website link"
     >
-      {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-slate-950/50 backdrop-blur-xs transition-opacity"
+        className="fixed inset-0 bg-slate-950/50 transition-opacity"
         onClick={onClose}
         aria-hidden="true"
       />
 
-      {/* Modal / Mobile Bottom Sheet */}
-      <div className="relative z-10 w-full sm:max-w-md bg-white border border-slate-200 rounded-t-3xl sm:rounded-3xl shadow-2xl p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:pb-6 overscroll-contain max-h-[90dvh] overflow-y-auto">
-        {/* Mobile grab handle */}
-        <div className="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-4 sm:hidden" />
-
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="text-sm font-bold text-slate-900">Share FrontPage</h3>
+      <div className="relative z-10 w-full sm:max-w-md bg-white border border-slate-200 rounded-t-2xl sm:rounded-2xl shadow-xl p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:pb-5 overscroll-contain max-h-[90dvh] overflow-y-auto">
+        <div className="flex items-center justify-between mb-3.5">
+          <h3 className="text-sm font-semibold text-slate-900">Share Link</h3>
           <button
             type="button"
             onClick={onClose}
-            className="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition-colors"
+            className="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 flex items-center justify-center"
             aria-label="Close share dialog"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Rich Website Link Preview Card */}
-        <div className="rounded-2xl border border-slate-200 overflow-hidden bg-slate-50 mb-4">
-          <div className="aspect-[1200/630] w-full bg-slate-900 overflow-hidden border-b border-slate-200 relative">
+        {/* Link Preview Card */}
+        <div className="rounded-xl border border-slate-200 overflow-hidden bg-slate-50 mb-4">
+          <div className="aspect-[1200/630] w-full bg-slate-100 overflow-hidden border-b border-slate-200">
             <img
               src="/og-preview.png"
               alt="FrontPage Link Preview"
               className="w-full h-full object-cover"
             />
           </div>
-          <div className="p-3.5 bg-white">
-            <div className="flex items-center gap-1.5 text-[11px] font-mono text-slate-500 mb-1">
+          <div className="p-3 bg-white">
+            <div className="flex items-center gap-1 text-[11px] font-mono text-slate-500 mb-0.5">
               <span>frontpage.ceimran.in</span>
               <ExternalLink className="w-3 h-3" />
             </div>
-            <div className="text-xs font-bold text-slate-900 leading-snug">
-              FrontPage — A4 Assignment &amp; Lab Cover Generator
+            <div className="text-xs font-semibold text-slate-900">
+              FrontPage — Assignment &amp; Lab Cover Page Maker
             </div>
-            <p className="text-[11px] text-slate-500 mt-1 line-clamp-2">
-              Print-ready A4 university cover pages, 6 academic templates, and instant PDF download.
+            <p className="text-[11px] text-slate-500 mt-0.5 line-clamp-2">
+              Create print-ready A4 college cover sheets without Word formatting headaches.
             </p>
           </div>
         </div>
 
         {/* Copy Link Bar */}
-        <div className="flex items-center gap-2 p-1.5 rounded-xl border border-slate-200 bg-slate-50 mb-4">
+        <div className="flex items-center gap-2 p-1 rounded-lg border border-slate-200 bg-slate-50 mb-4">
           <input
             type="text"
             readOnly
@@ -143,10 +137,10 @@ export const ShareModal: React.FC<ShareModalProps> = ({
           <button
             type="button"
             onClick={handleCopy}
-              className={`min-h-[40px] px-3.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all shrink-0 active:scale-95 ${
+            className={`min-h-[38px] px-3.5 rounded-md text-xs font-semibold flex items-center gap-1.5 shrink-0 ${
               copied
                 ? "bg-emerald-600 text-white"
-                : "bg-[#1e1b4b] hover:bg-[#312e81] text-white"
+                : "bg-[#1e1b4b] hover:bg-[#2d296b] text-white"
             }`}
           >
             {copied ? (
@@ -163,51 +157,42 @@ export const ShareModal: React.FC<ShareModalProps> = ({
           </button>
         </div>
 
-        {/* Bottom Bento Row: QR Code + Device Share / WhatsApp */}
-        <div className="grid grid-cols-12 gap-2.5">
-          <div className="col-span-5 rounded-2xl border border-slate-200 bg-slate-50 p-3 flex flex-col items-center justify-center">
+        {/* QR + Share Actions */}
+        <div className="flex items-center gap-3">
+          <div className="rounded-xl border border-slate-200 bg-slate-50 p-2.5 flex flex-col items-center justify-center shrink-0">
             <CanvasQrWatermark
               url={shareUrl}
-              size={64}
+              size={58}
               opacity={0.9}
               showCaption={false}
             />
-            <span className="text-[10px] font-mono text-slate-500 mt-1.5">
-              Scan to open
+            <span className="text-[10px] font-mono text-slate-500 mt-1">
+              Scan QR
             </span>
           </div>
 
-          <div className="col-span-7 flex flex-col gap-2 justify-between">
+          <div className="flex-1 flex flex-col gap-2">
             {canNativeShare && (
               <button
                 type="button"
                 onClick={handleNativeShare}
-                className="w-full min-h-[48px] px-4 rounded-2xl bg-[#1e1b4b] hover:bg-[#312e81] text-white text-xs font-semibold flex items-center justify-center gap-2 active:scale-[0.98] transition-all"
+                className="w-full min-h-[40px] px-3 rounded-lg bg-[#1e1b4b] hover:bg-[#2d296b] text-white text-xs font-semibold flex items-center justify-center gap-2"
               >
-                <Share2 className="w-4 h-4 text-amber-300" />
-                <span>Share Sheet</span>
+                <Share2 className="w-3.5 h-3.5" />
+                <span>Share via Device</span>
               </button>
             )}
 
             <a
               href={`https://wa.me/?text=${encodeURIComponent(
-                `FrontPage — A4 Assignment Cover Generator: ${shareUrl}`
+                `FrontPage — Assignment Cover Maker: ${shareUrl}`
               )}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full min-h-[48px] px-4 rounded-2xl bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-semibold flex items-center justify-center gap-2 border border-amber-200/80 active:scale-[0.98] transition-all"
+              className="w-full min-h-[40px] px-3 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold flex items-center justify-center border border-slate-200"
             >
-              <span>Share on WhatsApp</span>
+              Share on WhatsApp
             </a>
-
-            <button
-              type="button"
-              onClick={handleCopy}
-              className="w-full min-h-[48px] px-4 rounded-2xl bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center justify-center gap-2 border border-slate-200 active:scale-[0.98] transition-all"
-            >
-              <Copy className="w-3.5 h-3.5" />
-              <span>{copied ? "Link Copied!" : "Copy Website URL"}</span>
-            </button>
           </div>
         </div>
       </div>
