@@ -36,7 +36,33 @@ export interface StudentFormData {
   collegeName?: string;
   affiliation?: string;
   customCampusImage?: string;
+  hiddenElements?: string[];
+  exportQuality?: 'standard' | 'hd';
 }
+
+export interface SheetElementOption {
+  key: string;
+  label: string;
+  category: 'layout' | 'fields';
+}
+
+export const SHEET_ELEMENT_OPTIONS: SheetElementOption[] = [
+  { key: 'header', label: 'Header', category: 'layout' },
+  { key: 'logo', label: 'Logo', category: 'layout' },
+  { key: 'campusPhoto', label: 'Campus Photo', category: 'layout' },
+  { key: 'signatures', label: 'Signatures', category: 'layout' },
+  { key: 'qrWatermark', label: 'QR Code', category: 'layout' },
+  { key: 'footer', label: 'Footer', category: 'layout' },
+  { key: 'studentName', label: 'Name', category: 'fields' },
+  { key: 'universityRollNo', label: 'Roll No.', category: 'fields' },
+  { key: 'course', label: 'Course', category: 'fields' },
+  { key: 'stream', label: 'Stream', category: 'fields' },
+  { key: 'semester', label: 'Semester', category: 'fields' },
+  { key: 'year', label: 'Year', category: 'fields' },
+  { key: 'paperName', label: 'Paper Name', category: 'fields' },
+  { key: 'paperCode', label: 'Paper Code', category: 'fields' },
+  { key: 'session', label: 'Session', category: 'fields' },
+];
 
 export interface TemplateOption {
   id: TemplateId;
@@ -106,6 +132,8 @@ export const DEFAULT_FORM_DATA: StudentFormData = {
   signatures: 'show',
   collegeName: "SANAKA EDUCATIONAL TRUST'S GROUP OF INSTITUTIONS",
   affiliation: "(FORMERLY KNOWN AS INSTITUTE OF ENGINEERING & INDUSTRIAL TECHNOLOGY) • AFFILIATED TO M.A.K.A.U.T",
+  hiddenElements: [],
+  exportQuality: 'standard',
 };
 
 export interface DepartmentPreset {

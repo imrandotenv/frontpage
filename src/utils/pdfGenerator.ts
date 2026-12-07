@@ -6,6 +6,7 @@ export interface GeneratePdfOptions {
   element: HTMLElement;
   studentName?: string;
   paperCode?: string;
+  pixelRatio?: number;
   onProgress?: (progress: number, stage: string) => void;
 }
 
@@ -13,6 +14,7 @@ export async function generateFrontPagePdf({
   element,
   studentName = "Student",
   paperCode = "FrontPage",
+  pixelRatio = 2,
   onProgress,
 }: GeneratePdfOptions): Promise<void> {
   try {
@@ -30,10 +32,10 @@ export async function generateFrontPagePdf({
 
     let imgData: string;
     try {
-      // Primary: high-definition JPEG at 2x pixel ratio (optimal balance of sharpness & mobile RAM)
+      // High-definition JPEG at configurable pixel ratio (2x standard, 3x print HD)
       imgData = await toJpeg(element, {
-        quality: 0.95,
-        pixelRatio: 2,
+        quality: pixelRatio >= 3 ? 0.98 : 0.95,
+        pixelRatio,
         backgroundColor: "#ffffff",
         cacheBust: false,
       });
@@ -99,10 +101,12 @@ export async function downloadFrontPageImage({
   element,
   studentName = "Student",
   paperCode = "FrontPage",
+  pixelRatio = 2,
 }: {
   element: HTMLElement;
   studentName?: string;
   paperCode?: string;
+  pixelRatio?: number;
 }): Promise<void> {
   if (typeof document !== "undefined" && document.fonts) {
     try {
@@ -113,7 +117,7 @@ export async function downloadFrontPageImage({
   }
 
   const dataUrl = await toPng(element, {
-    pixelRatio: 2,
+    pixelRatio,
     backgroundColor: "#ffffff",
     cacheBust: false,
   });

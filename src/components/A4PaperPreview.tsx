@@ -10,6 +10,8 @@ interface A4PaperPreviewProps {
   className?: string;
   maxContainerWidth?: number;
   zoomOffset?: number;
+  interactiveRemoveMode?: boolean;
+  onRemoveElement?: (key: string) => void;
   onScaleCalculated?: (scalePercent: number) => void;
 }
 
@@ -22,6 +24,8 @@ export const A4PaperPreview: React.FC<A4PaperPreviewProps> = ({
   className = "",
   maxContainerWidth,
   zoomOffset = 0,
+  interactiveRemoveMode = false,
+  onRemoveElement,
   onScaleCalculated,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -87,7 +91,12 @@ export const A4PaperPreview: React.FC<A4PaperPreviewProps> = ({
             height: `${A4_HEIGHT_PX}px`,
           }}
         >
-          <FrontPageCanvas data={data} useImageHeader={useImageHeader} />
+          <FrontPageCanvas
+            data={data}
+            useImageHeader={useImageHeader}
+            interactiveRemoveMode={interactiveRemoveMode}
+            onRemoveElement={onRemoveElement}
+          />
         </div>
       </div>
     </div>

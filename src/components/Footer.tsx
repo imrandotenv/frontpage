@@ -10,10 +10,10 @@ interface FooterProps {
 
 export const Footer: React.FC<FooterProps> = ({ onShare }) => {
   return (
-    <footer className="w-full bg-white border-t border-slate-200/80 mt-10 pt-5 pb-28 lg:pb-6 text-slate-500 text-xs no-print">
+    <footer className="w-full bg-white/90 border-t border-indigo-100/80 mt-10 pt-5 pb-28 lg:pb-6 text-slate-500 text-xs no-print">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3">
         <div className="flex items-center gap-2 text-slate-600">
-          <span className="font-semibold text-slate-900">FrontPage</span>
+          <span className="font-semibold text-[#1e1b4b]">FrontPage</span>
           <span>—</span>
           <span>Assignment Cover Generator</span>
         </div>
@@ -25,7 +25,7 @@ export const Footer: React.FC<FooterProps> = ({ onShare }) => {
               href="https://github.com/imrandotenv"
               target="_blank"
               rel="noopener noreferrer"
-              className="font-medium text-slate-800 hover:underline"
+              className="font-medium text-[#1e1b4b] hover:text-indigo-700 hover:underline"
             >
               MD Imran Ahmad
             </a>
@@ -36,7 +36,7 @@ export const Footer: React.FC<FooterProps> = ({ onShare }) => {
               <button
                 type="button"
                 onClick={onShare}
-                className="hover:text-slate-900 hover:underline font-medium"
+                className="text-indigo-700 hover:text-indigo-900 hover:underline font-medium"
               >
                 Share
               </button>
@@ -47,7 +47,7 @@ export const Footer: React.FC<FooterProps> = ({ onShare }) => {
             href="https://github.com/imrandotenv/frontpage"
             target="_blank"
             rel="noopener noreferrer"
-            className="hover:text-slate-900 hover:underline"
+            className="hover:text-[#1e1b4b] hover:underline"
           >
             GitHub
           </a>

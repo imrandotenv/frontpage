@@ -143,10 +143,10 @@ export const ShareModal: React.FC<ShareModalProps> = ({
           <button
             type="button"
             onClick={handleCopy}
-            className={`min-h-[40px] px-3.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all shrink-0 active:scale-95 ${
+              className={`min-h-[40px] px-3.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all shrink-0 active:scale-95 ${
               copied
                 ? "bg-emerald-600 text-white"
-                : "bg-slate-900 hover:bg-slate-800 text-white"
+                : "bg-[#1e1b4b] hover:bg-[#312e81] text-white"
             }`}
           >
             {copied ? (
@@ -182,9 +182,9 @@ export const ShareModal: React.FC<ShareModalProps> = ({
               <button
                 type="button"
                 onClick={handleNativeShare}
-                className="w-full min-h-[48px] px-4 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center justify-center gap-2 active:scale-[0.98] transition-all"
+                className="w-full min-h-[48px] px-4 rounded-2xl bg-[#1e1b4b] hover:bg-[#312e81] text-white text-xs font-semibold flex items-center justify-center gap-2 active:scale-[0.98] transition-all"
               >
-                <Share2 className="w-4 h-4" />
+                <Share2 className="w-4 h-4 text-amber-300" />
                 <span>Share Sheet</span>
               </button>
             )}
@@ -195,7 +195,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
               )}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full min-h-[48px] px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold flex items-center justify-center gap-2 border border-slate-200 active:scale-[0.98] transition-all"
+              className="w-full min-h-[48px] px-4 rounded-2xl bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-semibold flex items-center justify-center gap-2 border border-amber-200/80 active:scale-[0.98] transition-all"
             >
               <span>Share on WhatsApp</span>
             </a>
