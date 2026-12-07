@@ -2,6 +2,7 @@
 
 import React, { forwardRef } from "react";
 import { StudentFormData } from "@/types";
+import { CanvasQrWatermark } from "./CanvasQrWatermark";
 import {
   SANAKA_LOGO_BASE64,
   SANAKA_BUILDING_BASE64,
@@ -15,7 +16,7 @@ interface FrontPageCanvasProps {
 }
 
 export const FrontPageCanvas = forwardRef<HTMLDivElement, FrontPageCanvasProps>(
-  ({ data, scale = 1, useImageHeader = false }, ref) => {
+  ({ data, useImageHeader = false }, ref) => {
     const formatText = (text?: string) => {
       if (!text) return "";
       return data.autoUppercase ? text.toUpperCase() : text;
@@ -224,8 +225,11 @@ export const FrontPageCanvas = forwardRef<HTMLDivElement, FrontPageCanvasProps>(
                     </div>
                   </div>
                 )}
-                <div className="pt-2 border-t border-slate-200 flex items-center justify-between text-[10px] text-slate-400 font-medium">
-                  <span>{data.collegeName || "SANAKA GROUP OF INSTITUTIONS"}</span>
+                <div className="pt-2 border-t border-slate-200 flex items-end justify-between text-[10px] text-slate-400 font-medium gap-3">
+                  <div className="flex items-center gap-2.5">
+                    <CanvasQrWatermark size={36} opacity={0.25} showCaption={true} />
+                    <span>{data.collegeName || "SANAKA GROUP OF INSTITUTIONS"}</span>
+                  </div>
                   <span>{formatText(data.session)}</span>
                 </div>
               </div>
@@ -376,8 +380,11 @@ export const FrontPageCanvas = forwardRef<HTMLDivElement, FrontPageCanvasProps>(
                   </div>
                 </div>
               )}
-              <div className="pt-2 border-t border-slate-200 flex justify-between text-[10px] font-mono text-slate-400 uppercase">
-                <span>SESSION: {formatText(data.session)}</span>
+              <div className="pt-2 border-t border-slate-200 flex justify-between items-end text-[10px] font-mono text-slate-400 uppercase gap-3">
+                <div className="flex items-center gap-3">
+                  <CanvasQrWatermark size={36} opacity={0.25} showCaption={true} />
+                  <span>SESSION: {formatText(data.session)}</span>
+                </div>
                 <span>{formatText(data.course)}</span>
               </div>
             </div>
@@ -466,7 +473,7 @@ export const FrontPageCanvas = forwardRef<HTMLDivElement, FrontPageCanvasProps>(
             </div>
 
             {/* Evaluation Table */}
-            <div className="relative z-10 px-6 pb-4">
+            <div className="relative z-10 px-6 pb-3 space-y-2.5">
               <table className="w-full border-collapse border border-slate-900 text-[11px]">
                 <thead>
                   <tr className="bg-slate-100 text-slate-900">
@@ -485,6 +492,9 @@ export const FrontPageCanvas = forwardRef<HTMLDivElement, FrontPageCanvasProps>(
                   </tr>
                 </tbody>
               </table>
+              <div className="flex items-end justify-between pt-1">
+                <CanvasQrWatermark size={36} opacity={0.25} showCaption={true} />
+              </div>
             </div>
           </div>
         )}
@@ -564,14 +574,17 @@ export const FrontPageCanvas = forwardRef<HTMLDivElement, FrontPageCanvasProps>(
                   </div>
                 </div>
 
-                <div>
-                  <div className="grid grid-cols-2 gap-16 pt-3 pb-2">
+                <div className="space-y-3">
+                  <div className="grid grid-cols-2 gap-16 pt-3 pb-1">
                     <div className="border-t border-slate-900 pt-1 text-center">
                       <p className="text-xs font-semibold uppercase text-slate-800">Student Signature</p>
                     </div>
                     <div className="border-t border-slate-900 pt-1 text-center">
                       <p className="text-xs font-semibold uppercase text-slate-800">Faculty Signature</p>
                     </div>
+                  </div>
+                  <div className="flex items-end justify-between">
+                    <CanvasQrWatermark size={34} opacity={0.24} showCaption={true} />
                   </div>
                 </div>
               </div>
@@ -655,7 +668,7 @@ export const FrontPageCanvas = forwardRef<HTMLDivElement, FrontPageCanvasProps>(
                 </table>
               </div>
 
-              <div>
+              <div className="space-y-3">
                 <div className="grid grid-cols-2 gap-8 pt-2">
                   <div className="border-t border-slate-800 pt-1 text-center text-[10px]">
                     STUDENT SIGNATURE
@@ -663,6 +676,9 @@ export const FrontPageCanvas = forwardRef<HTMLDivElement, FrontPageCanvasProps>(
                   <div className="border-t border-slate-800 pt-1 text-center text-[10px]">
                     FACULTY SIGNATURE
                   </div>
+                </div>
+                <div className="flex items-end justify-between">
+                  <CanvasQrWatermark size={34} opacity={0.25} showCaption={true} />
                 </div>
               </div>
             </div>
@@ -708,7 +724,7 @@ export const FrontPageCanvas = forwardRef<HTMLDivElement, FrontPageCanvasProps>(
               )}
             </div>
 
-            <div className="px-10 py-6 bg-slate-50 border-t border-slate-200">
+            <div className="px-10 pt-6 pb-4 bg-slate-50 border-t border-slate-200 space-y-3">
               <div className="grid grid-cols-2 gap-8">
                 <div className="space-y-1">
                   <span className="text-[10.5px] font-bold text-slate-500 uppercase block">
@@ -736,6 +752,9 @@ export const FrontPageCanvas = forwardRef<HTMLDivElement, FrontPageCanvasProps>(
                     Session: {formatText(data.session)}
                   </div>
                 </div>
+              </div>
+              <div className="flex items-end justify-between pt-1">
+                <CanvasQrWatermark size={34} opacity={0.24} showCaption={true} />
               </div>
             </div>
 

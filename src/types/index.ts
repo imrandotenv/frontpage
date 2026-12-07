@@ -60,7 +60,7 @@ export const TEMPLATES: TemplateOption[] = [
   },
   {
     id: 'lab',
-    name: 'Lab & Practical Report',
+    name: 'Lab Report',
     description: 'Lab submission with marks & signatures rubric',
     badge: 'Lab',
   },

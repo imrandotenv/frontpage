@@ -1,16 +1,17 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://frontpage-maker.vercel.app";
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://frontpage.ceimran.in";
+const ogImageUrl = `${siteUrl}/og-preview.png`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "FrontPage - Instant A4 Assignment & Lab Report Cover Generator",
+    default: "FrontPage — Assignment & Lab Cover Generator",
     template: "%s | FrontPage",
   },
   description:
-    "Generate print-ready, high-resolution A4 assignment cover pages and engineering lab records in seconds. 100% Free, client-side, mobile-optimized with 1-click PDF download.",
+    "Create print-ready A4 assignment cover pages and engineering lab reports in seconds. 6 university formats with live preview and instant PDF download.",
   keywords: [
     "Assignment Cover Page Generator",
     "Front Page Maker",
@@ -18,7 +19,8 @@ export const metadata: Metadata = {
     "A4 Assignment PDF",
     "Engineering Lab Record Front Page",
     "College Assignment Cover Maker",
-    "B.Tech Assignment PDF",
+    "MAKAUT Assignment Front Page",
+    "Sanaka Assignment Cover",
   ],
   authors: [{ name: "MD Imran Ahmad", url: "https://github.com/imrandotenv" }],
   creator: "MD Imran Ahmad",
@@ -28,18 +30,21 @@ export const metadata: Metadata = {
     address: false,
     telephone: false,
   },
+  alternates: {
+    canonical: siteUrl,
+  },
   openGraph: {
-    title: "FrontPage - Instant A4 Assignment & Lab Report Cover Generator",
+    title: "FrontPage — Assignment & Lab Cover Generator",
     description:
-      "Generate print-ready A4 assignment front pages and lab records in seconds with real-time preview and 1-click PDF export.",
+      "Print-ready A4 assignment and lab cover pages with 6 academic formats, live preview, and instant PDF download.",
     url: siteUrl,
-    siteName: "FrontPage Maker",
+    siteName: "FrontPage",
     images: [
       {
-        url: "/og-preview.png",
+        url: ogImageUrl,
         width: 1200,
         height: 630,
-        alt: "FrontPage - Instant A4 Assignment Cover Generator",
+        alt: "FrontPage — A4 Assignment Cover Generator",
       },
     ],
     locale: "en_US",
@@ -47,10 +52,10 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "FrontPage - Instant A4 Assignment & Lab Report Cover Generator",
+    title: "FrontPage — Assignment & Lab Cover Generator",
     description:
-      "Generate print-ready A4 assignment front pages and lab records in seconds with real-time preview and 1-click PDF export.",
-    images: ["/og-preview.png"],
+      "Print-ready A4 assignment and lab cover pages with 6 academic formats and instant PDF export.",
+    images: [ogImageUrl],
     creator: "@imrandotenv",
   },
   robots: {
@@ -63,7 +68,8 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
-  themeColor: "#1e1b4b",
+  viewportFit: "cover",
+  themeColor: "#f6f7f9",
 };
 
 export default function RootLayout({
@@ -72,7 +78,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="h-full antialiased bg-slate-50">
+    <html lang="en" className="h-full antialiased bg-[#f6f7f9]">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link
@@ -80,13 +86,8 @@ export default function RootLayout({
           href="https://fonts.gstatic.com"
           crossOrigin="anonymous"
         />
-        {/* Fallback social share meta tags */}
-        <meta property="og:image" content="/og-preview.png" />
-        <meta property="og:image:width" content="1200" />
-        <meta property="og:image:height" content="630" />
-        <meta name="twitter:image" content="/og-preview.png" />
       </head>
-      <body className="min-h-full flex flex-col bg-slate-50 text-slate-800">
+      <body className="min-h-full flex flex-col bg-[#f6f7f9] text-slate-800">
         {children}
       </body>
     </html>

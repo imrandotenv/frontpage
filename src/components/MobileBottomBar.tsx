@@ -1,34 +1,50 @@
 "use client";
 
 import React from "react";
-import { Download, Eye, Printer, Loader2 } from "lucide-react";
+import { Download, Eye, Edit3, Printer, Share2, Loader2 } from "lucide-react";
 
 interface MobileBottomBarProps {
+  mobileTab: "editor" | "preview";
+  onToggleTab: () => void;
   onDownloadPdf: () => void;
-  onOpenPreview: () => void;
+  onShare: () => void;
   onPrint: () => void;
   isGenerating: boolean;
   progressText: string;
 }
 
 export const MobileBottomBar: React.FC<MobileBottomBarProps> = ({
+  mobileTab,
+  onToggleTab,
   onDownloadPdf,
-  onOpenPreview,
+  onShare,
   onPrint,
   isGenerating,
   progressText,
 }) => {
   return (
-    <div className="fixed bottom-3 inset-x-3 sm:inset-x-6 z-40 bg-white/90 backdrop-blur-xl border border-neutral-200/90 p-2 rounded-full shadow-2xl lg:hidden no-print">
-      <div className="max-w-md mx-auto flex items-center gap-1.5">
-        {/* Preview Button */}
+    <div className="fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom,0px))] inset-x-3 z-40 lg:hidden pointer-events-none no-print">
+      <nav
+        aria-label="Mobile Quick Actions"
+        className="max-w-md mx-auto pointer-events-auto bg-white/95 backdrop-blur-2xl border border-slate-200/90 p-1.5 rounded-full shadow-2xl shadow-slate-900/15 flex items-center gap-1"
+      >
+        {/* Editor / Preview Switcher */}
         <button
           type="button"
-          onClick={onOpenPreview}
-          className="min-h-[48px] px-3.5 bg-neutral-100 hover:bg-neutral-200 text-neutral-800 rounded-full font-bold text-xs flex items-center justify-center gap-1.5 transition-all active:scale-95 border border-neutral-200/80"
+          onClick={onToggleTab}
+          className="min-h-[48px] px-3.5 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-full font-semibold text-xs flex items-center justify-center gap-1.5 transition-transform active:scale-95 border border-slate-200/80 shrink-0"
         >
-          <Eye className="w-4 h-4 text-neutral-600" />
-          <span>Preview</span>
+          {mobileTab === "editor" ? (
+            <>
+              <Eye className="w-4 h-4 text-slate-700" />
+              <span>Preview</span>
+            </>
+          ) : (
+            <>
+              <Edit3 className="w-4 h-4 text-slate-700" />
+              <span>Edit</span>
+            </>
+          )}
         </button>
 
         {/* Download PDF Primary Button */}
@@ -36,31 +52,43 @@ export const MobileBottomBar: React.FC<MobileBottomBarProps> = ({
           type="button"
           onClick={onDownloadPdf}
           disabled={isGenerating}
-          className="min-h-[44px] flex-1 px-4 bg-slate-900 hover:bg-slate-800 text-white rounded-full font-semibold text-xs flex items-center justify-center gap-2 transition-all shadow-md active:scale-95 disabled:opacity-75 disabled:pointer-events-none"
+          className="min-h-[48px] flex-1 px-4 bg-slate-950 hover:bg-slate-800 text-white rounded-full font-semibold text-xs flex items-center justify-center gap-1.5 transition-transform shadow-md active:scale-95 disabled:opacity-75 disabled:pointer-events-none"
         >
           {isGenerating ? (
             <>
-              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              <Loader2 className="w-4 h-4 animate-spin" />
               <span className="truncate">{progressText || "Rendering..."}</span>
             </>
           ) : (
             <>
-              <Download className="w-3.5 h-3.5" />
+              <Download className="w-4 h-4" />
               <span>Download PDF</span>
             </>
           )}
+        </button>
+
+        {/* Share Button */}
+        <button
+          type="button"
+          onClick={onShare}
+          className="min-h-[48px] min-w-[48px] bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-full flex items-center justify-center transition-transform active:scale-95 border border-slate-200/80 shrink-0"
+          title="Share Website Link"
+          aria-label="Share Website Link"
+        >
+          <Share2 className="w-4 h-4" />
         </button>
 
         {/* Print Button */}
         <button
           type="button"
           onClick={onPrint}
-          className="min-h-[48px] w-12 bg-neutral-100 hover:bg-neutral-200 text-neutral-700 rounded-full flex items-center justify-center transition-all active:scale-95 border border-neutral-200/80 shrink-0"
+          className="min-h-[48px] min-w-[48px] bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-full flex items-center justify-center transition-transform active:scale-95 border border-slate-200/80 shrink-0"
           title="Print Cover Page"
+          aria-label="Print Cover Page"
         >
           <Printer className="w-4 h-4" />
         </button>
-      </div>
+      </nav>
     </div>
   );
 };

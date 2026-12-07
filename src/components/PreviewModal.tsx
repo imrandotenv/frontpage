@@ -1,16 +1,9 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect } from "react";
 import { A4PaperPreview } from "./A4PaperPreview";
 import { StudentFormData } from "@/types";
-import {
-  X,
-  Download,
-  Printer,
-  FileImage,
-  Loader2,
-  Check,
-} from "lucide-react";
+import { X, Download, Printer, FileImage, Loader2 } from "lucide-react";
 
 interface PreviewModalProps {
   isOpen: boolean;
@@ -33,38 +26,46 @@ export const PreviewModal: React.FC<PreviewModalProps> = ({
   isGenerating,
   progressText,
 }) => {
-  const [useImageHeader, setUseImageHeader] = useState<boolean>(false);
+  useEffect(() => {
+    if (!isOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-sm flex flex-col justify-between overflow-hidden animate-fadeIn no-print">
+    <div className="fixed inset-0 h-[100dvh] z-50 bg-slate-950/75 backdrop-blur-sm flex flex-col justify-between overflow-hidden no-print">
       {/* Modal Top Bar */}
-      <div className="bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 py-3 flex items-center justify-between z-10 shadow-xs">
-        <div className="flex items-center gap-3">
+      <div className="bg-white/95 backdrop-blur-md border-b border-slate-200 px-3.5 sm:px-5 pt-[calc(0.75rem+env(safe-area-inset-top,0px))] pb-3 flex items-center justify-between z-10 shadow-xs">
+        <div className="flex items-center gap-2.5">
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-xl text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors"
+            className="min-h-[40px] min-w-[40px] p-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors flex items-center justify-center"
+            aria-label="Close fullscreen preview"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
-          <div>
-            <h3 className="font-extrabold text-slate-900 text-sm tracking-tight">
-              A4 Page Preview
-            </h3>
-            <p className="text-[11px] text-slate-500 hidden sm:block">
-              Exact print-ready layout (210mm × 297mm)
-            </p>
-          </div>
+          <h3 className="font-bold text-slate-900 text-sm tracking-tight">
+            A4 Preview
+          </h3>
         </div>
 
         {/* Action Buttons */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2">
           <button
             type="button"
             onClick={onPrint}
-            className="px-3 py-1.5 text-slate-700 hover:bg-slate-100 rounded-lg transition-colors hidden sm:flex items-center gap-1.5 text-xs font-semibold border border-slate-200"
+            className="min-h-[40px] px-3 py-1.5 text-slate-700 hover:bg-slate-100 rounded-xl transition-colors hidden sm:flex items-center gap-1.5 text-xs font-semibold border border-slate-200"
             title="Print"
           >
             <Printer className="w-3.5 h-3.5" />
@@ -74,18 +75,18 @@ export const PreviewModal: React.FC<PreviewModalProps> = ({
           <button
             type="button"
             onClick={onDownloadImage}
-            className="px-3 py-1.5 text-slate-700 hover:bg-slate-100 rounded-lg transition-colors flex items-center gap-1.5 text-xs font-semibold border border-slate-200"
+            className="min-h-[40px] px-3 py-1.5 text-slate-700 hover:bg-slate-100 rounded-xl transition-colors flex items-center gap-1.5 text-xs font-semibold border border-slate-200"
             title="Download PNG Image"
           >
             <FileImage className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Save Image</span>
+            <span className="hidden sm:inline">Save PNG</span>
           </button>
 
           <button
             type="button"
             onClick={onDownloadPdf}
             disabled={isGenerating}
-            className="px-4 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 shadow-sm active:scale-95 disabled:opacity-75 transition-colors"
+            className="min-h-[40px] px-4 py-1.5 bg-slate-950 hover:bg-slate-800 text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm active:scale-95 disabled:opacity-75 transition-all"
           >
             {isGenerating ? (
               <>
@@ -102,14 +103,10 @@ export const PreviewModal: React.FC<PreviewModalProps> = ({
         </div>
       </div>
 
-      {/* Modal Body / Scrollable Canvas Container with Auto-Fit */}
-      <div className="flex-1 overflow-y-auto p-4 sm:p-8 flex items-center justify-center bg-slate-950/60">
+      {/* Modal Body / Scrollable Canvas Container */}
+      <div className="flex-1 overflow-y-auto overscroll-contain p-4 sm:p-8 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] flex items-center justify-center">
         <div className="w-full max-w-[560px]">
-          <A4PaperPreview
-            data={data}
-            useImageHeader={useImageHeader}
-            maxContainerWidth={560}
-          />
+          <A4PaperPreview data={data} maxContainerWidth={560} />
         </div>
       </div>
     </div>

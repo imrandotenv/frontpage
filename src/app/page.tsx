@@ -1,11 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
-import {
-  StudentFormData,
-  DEFAULT_FORM_DATA,
-  TEMPLATES,
-} from "@/types";
+import { StudentFormData, DEFAULT_FORM_DATA, TEMPLATES } from "@/types";
 import { StudentForm } from "@/components/StudentForm";
 import { FrontPageCanvas } from "@/components/FrontPageCanvas";
 import { A4PaperPreview } from "@/components/A4PaperPreview";
@@ -13,6 +9,7 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { MobileBottomBar } from "@/components/MobileBottomBar";
 import { PreviewModal } from "@/components/PreviewModal";
+import { ShareModal } from "@/components/ShareModal";
 import {
   generateFrontPagePdf,
   downloadFrontPageImage,
@@ -27,6 +24,7 @@ import {
   Plus,
   Eye,
   Edit3,
+  Share2,
 } from "lucide-react";
 import confetti from "canvas-confetti";
 
@@ -70,34 +68,35 @@ export default function Home() {
   const [formData, setFormData] = useState<StudentFormData>(DEFAULT_FORM_DATA);
   const [isSavedLocally, setIsSavedLocally] = useState<boolean>(false);
   const [isPreviewModalOpen, setIsPreviewModalOpen] = useState<boolean>(false);
+  const [isShareModalOpen, setIsShareModalOpen] = useState<boolean>(false);
   const [isGenerating, setIsGenerating] = useState<boolean>(false);
   const [progressText, setProgressText] = useState<string>("");
-  const [useScannedHeader, setUseScannedHeader] = useState<boolean>(false);
   const [zoomOffset, setZoomOffset] = useState<number>(0);
   const [currentZoomPercent, setCurrentZoomPercent] = useState<number>(60);
   const [mobileTab, setMobileTab] = useState<"editor" | "preview">("editor");
 
-  // Ref for the unscaled export canvas
   const exportCanvasRef = useRef<HTMLDivElement>(null);
 
-  // Load saved student details from localStorage on client mount
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem("frontpage_student_details");
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        setFormData((prev) => ({
-          ...prev,
-          studentName: parsed.studentName || prev.studentName,
-          universityRollNo: parsed.universityRollNo || prev.universityRollNo,
-          course: parsed.course || prev.course,
-          stream: parsed.stream || prev.stream,
-        }));
-        setIsSavedLocally(true);
+    const id = window.requestAnimationFrame(() => {
+      try {
+        const saved = localStorage.getItem("frontpage_student_details");
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          setFormData((prev) => ({
+            ...prev,
+            studentName: parsed.studentName || prev.studentName,
+            universityRollNo: parsed.universityRollNo || prev.universityRollNo,
+            course: parsed.course || prev.course,
+            stream: parsed.stream || prev.stream,
+          }));
+          setIsSavedLocally(true);
+        }
+      } catch (e) {
+        console.warn("Could not load from localStorage", e);
       }
-    } catch (e) {
-      console.warn("Could not load from localStorage", e);
-    }
+    });
+    return () => window.cancelAnimationFrame(id);
   }, []);
 
   const handleSaveToLocalStorage = () => {
@@ -167,7 +166,7 @@ export default function Home() {
         element: exportCanvasRef.current,
         studentName: formData.studentName,
         paperCode: formData.paperCode,
-        onProgress: (pct, stage) => setProgressText(stage),
+        onProgress: (_pct, stage) => setProgressText(stage),
       });
 
       try {
@@ -215,54 +214,57 @@ export default function Home() {
     setCurrentZoomPercent(scalePercent);
   }, []);
 
+  const activeTemplateName =
+    TEMPLATES.find((t) => t.id === (formData.templateId || "classic"))?.name ||
+    "Classic Campus";
+
   return (
-    <div className="min-h-screen bg-[#f8fafc] flex flex-col font-ui text-slate-800">
-      {/* 1. CLEAN MODERN STUDIO TOP BAR */}
+    <div className="min-h-[100dvh] bg-[#f6f7f9] flex flex-col font-ui text-slate-800">
+      {/* Floating Glassmorphic Navbar */}
       <Navbar
         onPrint={handlePrint}
         onReset={handleReset}
         onDownloadPdf={handleDownloadPdf}
         onMagicFill={handleMagicFill}
+        onShare={() => setIsShareModalOpen(true)}
         isGenerating={isGenerating}
         progressText={progressText}
       />
 
-      {/* 2. MOBILE VIEW SWITCHER (Mobile only) */}
-      <div className="lg:hidden pt-18 px-4 no-print">
-        <div className="grid grid-cols-2 gap-1 p-1 bg-slate-200/80 rounded-xl">
+      {/* Mobile Top Segmented Bar */}
+      <div className="lg:hidden pt-19 px-3.5 no-print">
+        <div className="grid grid-cols-2 gap-1 p-1 bg-slate-200/80 rounded-2xl border border-slate-200/60">
           <button
             type="button"
             onClick={() => setMobileTab("editor")}
-            className={`py-2 text-xs font-bold rounded-lg flex items-center justify-center gap-1.5 transition-all ${
+            className={`min-h-[42px] py-2 text-xs font-bold rounded-xl flex items-center justify-center gap-1.5 transition-all active:scale-[0.98] ${
               mobileTab === "editor"
-                ? "bg-white text-slate-900 shadow-xs"
+                ? "bg-white text-slate-950 shadow-xs"
                 : "text-slate-600 hover:text-slate-900"
             }`}
           >
             <Edit3 className="w-3.5 h-3.5" />
-            <span>Editor &amp; Details</span>
+            <span>Editor</span>
           </button>
           <button
             type="button"
             onClick={() => setMobileTab("preview")}
-            className={`py-2 text-xs font-bold rounded-lg flex items-center justify-center gap-1.5 transition-all ${
+            className={`min-h-[42px] py-2 text-xs font-bold rounded-xl flex items-center justify-center gap-1.5 transition-all active:scale-[0.98] ${
               mobileTab === "preview"
-                ? "bg-white text-slate-900 shadow-xs"
+                ? "bg-white text-slate-950 shadow-xs"
                 : "text-slate-600 hover:text-slate-900"
             }`}
           >
             <Eye className="w-3.5 h-3.5" />
-            <span>Live A4 Preview</span>
+            <span>Preview</span>
           </button>
         </div>
       </div>
 
-      {/* 3. MAIN WORKSPACE: CLEAN SPLIT-SCREEN STUDIO */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 pt-5 lg:pt-20 pb-20 lg:pb-12 no-print">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* ========================================================= */}
-          {/* LEFT: STUDENT DETAILS & CONTROLS (5 COLS)                 */}
-          {/* ========================================================= */}
+      {/* Main Bento Split Workspace */}
+      <main className="flex-1 max-w-7xl w-full mx-auto px-3.5 sm:px-6 pt-3.5 lg:pt-21 pb-4 no-print">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          {/* Left Bento Stack: Controls (5 Cols) */}
           <div
             className={`lg:col-span-5 ${
               mobileTab === "editor" ? "block" : "hidden lg:block"
@@ -278,28 +280,42 @@ export default function Home() {
             />
           </div>
 
-          {/* ========================================================= */}
-          {/* RIGHT: LIVE A4 PREVIEW STAGE (7 COLS, STICKY)             */}
-          {/* ========================================================= */}
+          {/* Right Hero Bento Card: Live A4 Preview Stage (7 Cols) */}
           <div
-            className={`lg:col-span-7 sticky top-18 ${
+            className={`lg:col-span-7 lg:sticky lg:top-20 ${
               mobileTab === "preview" ? "block" : "hidden lg:block"
             }`}
           >
-            <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-2xs flex flex-col space-y-3.5">
-              {/* Preview Stage Header */}
-              <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
-                <div className="text-xs font-semibold text-slate-700">
-                  Preview
+            <div className="bento-card p-3.5 sm:p-5 rounded-3xl flex flex-col space-y-3.5">
+              {/* Stage Header */}
+              <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-bold uppercase tracking-wider text-slate-800">
+                    Preview
+                  </span>
+                  <span className="px-2 py-0.5 rounded-full bg-slate-100 border border-slate-200/80 text-[10px] font-mono font-medium text-slate-600">
+                    {activeTemplateName}
+                  </span>
                 </div>
 
-                {/* Toolbar Quick Actions */}
+                {/* Stage Quick Icon Actions */}
                 <div className="flex items-center gap-1.5">
                   <button
                     type="button"
+                    onClick={() => setIsShareModalOpen(true)}
+                    className="min-h-[34px] min-w-[34px] p-1.5 text-slate-600 hover:text-slate-950 hover:bg-slate-100 rounded-xl transition-colors border border-slate-200 flex items-center justify-center"
+                    title="Share Link"
+                    aria-label="Share Link"
+                  >
+                    <Share2 className="w-3.5 h-3.5" />
+                  </button>
+
+                  <button
+                    type="button"
                     onClick={() => setIsPreviewModalOpen(true)}
-                    className="p-1.5 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors border border-slate-200"
+                    className="min-h-[34px] min-w-[34px] p-1.5 text-slate-600 hover:text-slate-950 hover:bg-slate-100 rounded-xl transition-colors border border-slate-200 flex items-center justify-center"
                     title="Fullscreen Preview"
+                    aria-label="Fullscreen Preview"
                   >
                     <Maximize2 className="w-3.5 h-3.5" />
                   </button>
@@ -308,8 +324,9 @@ export default function Home() {
                     type="button"
                     onClick={handleDownloadImage}
                     disabled={isGenerating}
-                    className="p-1.5 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors border border-slate-200"
+                    className="min-h-[34px] min-w-[34px] p-1.5 text-slate-600 hover:text-slate-950 hover:bg-slate-100 rounded-xl transition-colors border border-slate-200 flex items-center justify-center"
                     title="Export PNG image"
+                    aria-label="Export PNG image"
                   >
                     <FileImage className="w-3.5 h-3.5" />
                   </button>
@@ -317,50 +334,81 @@ export default function Home() {
                   <button
                     type="button"
                     onClick={handlePrint}
-                    className="p-1.5 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors border border-slate-200"
+                    className="min-h-[34px] min-w-[34px] p-1.5 text-slate-600 hover:text-slate-950 hover:bg-slate-100 rounded-xl transition-colors border border-slate-200 flex items-center justify-center"
                     title="Print"
+                    aria-label="Print"
                   >
                     <Printer className="w-3.5 h-3.5" />
                   </button>
                 </div>
               </div>
 
-              {/* Canvas Preview Stage */}
-              <div className="w-full bg-slate-100/80 rounded-xl p-3 flex flex-col items-center justify-center overflow-hidden border border-slate-200/70">
+              {/* Mobile Quick Template Pills inside Preview */}
+              <div className="lg:hidden flex items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar">
+                {TEMPLATES.map((t) => {
+                  const active = (formData.templateId || "classic") === t.id;
+                  return (
+                    <button
+                      key={t.id}
+                      type="button"
+                      onClick={() =>
+                        setFormData((prev) => ({ ...prev, templateId: t.id }))
+                      }
+                      className={`shrink-0 min-h-[34px] px-3 py-1 rounded-xl text-xs font-semibold border transition-all ${
+                        active
+                          ? "bg-slate-950 border-slate-950 text-white"
+                          : "bg-slate-50 border-slate-200 text-slate-600"
+                      }`}
+                    >
+                      {t.name}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Canvas Preview Stage with Bento Drafting Grid */}
+              <div className="w-full bento-grid-bg rounded-2xl p-3 sm:p-4 flex flex-col items-center justify-center overflow-hidden border border-slate-200/80">
                 <div className="w-full max-w-[500px]">
                   <A4PaperPreview
                     data={formData}
-                    useImageHeader={useScannedHeader}
                     maxContainerWidth={500}
                     zoomOffset={zoomOffset}
                     onScaleCalculated={handleScaleCalculated}
                   />
                 </div>
 
-                {/* Subtle Stage Zoom Controls */}
-                <div className="mt-2.5 flex items-center justify-end w-full px-2 text-xs text-slate-500">
+                {/* Stage Zoom Pill */}
+                <div className="mt-3 flex items-center justify-end w-full px-1">
                   <div className="flex items-center gap-1 bg-white px-2 py-0.5 rounded-full border border-slate-200 shadow-2xs">
                     <button
                       type="button"
-                      onClick={() => setZoomOffset((prev) => Math.max(-0.35, prev - 0.08))}
-                      className="p-1 hover:bg-slate-100 rounded text-slate-600"
+                      onClick={() =>
+                        setZoomOffset((prev) => Math.max(-0.35, prev - 0.08))
+                      }
+                      className="p-1.5 hover:bg-slate-100 rounded-full text-slate-600"
                       title="Zoom Out"
+                      aria-label="Zoom Out"
                     >
                       <Minus className="w-3.5 h-3.5" />
                     </button>
                     <button
                       type="button"
                       onClick={() => setZoomOffset(0)}
-                      className="px-2 text-[11px] font-mono font-semibold text-slate-700 hover:text-slate-900"
+                      className="px-2 text-[11px] font-mono font-semibold text-slate-700 hover:text-slate-950"
                       title="Reset Zoom to Fit"
                     >
-                      {zoomOffset === 0 ? `Fit (${currentZoomPercent}%)` : `${currentZoomPercent}%`}
+                      {zoomOffset === 0
+                        ? `Fit (${currentZoomPercent}%)`
+                        : `${currentZoomPercent}%`}
                     </button>
                     <button
                       type="button"
-                      onClick={() => setZoomOffset((prev) => Math.min(0.45, prev + 0.08))}
-                      className="p-1 hover:bg-slate-100 rounded text-slate-600"
+                      onClick={() =>
+                        setZoomOffset((prev) => Math.min(0.45, prev + 0.08))
+                      }
+                      className="p-1.5 hover:bg-slate-100 rounded-full text-slate-600"
                       title="Zoom In"
+                      aria-label="Zoom In"
                     >
                       <Plus className="w-3.5 h-3.5" />
                     </button>
@@ -368,22 +416,22 @@ export default function Home() {
                 </div>
               </div>
 
-              {/* Primary Action Buttons Below Canvas */}
-              <div className="pt-1 flex items-center gap-2.5">
+              {/* Desktop / Tablet Primary Action Row */}
+              <div className="hidden lg:flex items-center gap-2.5 pt-0.5">
                 <button
                   type="button"
                   onClick={handleDownloadPdf}
                   disabled={isGenerating}
-                  className="flex-1 py-2.5 px-4 bg-slate-900 hover:bg-slate-800 text-white rounded-lg font-semibold text-xs flex items-center justify-center gap-2 shadow-sm transition-all disabled:opacity-75"
+                  className="flex-1 min-h-[44px] py-2.5 px-4 bg-slate-950 hover:bg-slate-800 active:scale-[0.99] text-white rounded-xl font-semibold text-xs flex items-center justify-center gap-2 shadow-sm transition-all disabled:opacity-75"
                 >
                   {isGenerating ? (
                     <>
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      <Loader2 className="w-4 h-4 animate-spin" />
                       <span>{progressText || "Generating..."}</span>
                     </>
                   ) : (
                     <>
-                      <Download className="w-3.5 h-3.5" />
+                      <Download className="w-4 h-4" />
                       <span>Download PDF</span>
                     </>
                   )}
@@ -392,11 +440,19 @@ export default function Home() {
                 <button
                   type="button"
                   onClick={handlePrint}
-                  className="py-2.5 px-4 bg-white hover:bg-slate-50 text-slate-700 rounded-lg font-semibold text-xs flex items-center gap-1.5 border border-slate-200 transition-all"
-                  title="Print"
+                  className="min-h-[44px] py-2.5 px-4 bg-white hover:bg-slate-50 active:scale-[0.98] text-slate-700 rounded-xl font-semibold text-xs flex items-center gap-1.5 border border-slate-200 transition-all"
                 >
-                  <Printer className="w-3.5 h-3.5" />
+                  <Printer className="w-4 h-4" />
                   <span>Print</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setIsShareModalOpen(true)}
+                  className="min-h-[44px] py-2.5 px-4 bg-white hover:bg-slate-50 active:scale-[0.98] text-slate-700 rounded-xl font-semibold text-xs flex items-center gap-1.5 border border-slate-200 transition-all"
+                >
+                  <Share2 className="w-4 h-4" />
+                  <span>Share</span>
                 </button>
               </div>
             </div>
@@ -404,19 +460,27 @@ export default function Home() {
         </div>
       </main>
 
-      {/* 4. FOOTER */}
-      <Footer onPrint={handlePrint} onReset={handleReset} />
+      {/* Footer */}
+      <Footer
+        onPrint={handlePrint}
+        onReset={handleReset}
+        onShare={() => setIsShareModalOpen(true)}
+      />
 
-      {/* 5. MOBILE BOTTOM BAR */}
+      {/* Mobile Bottom Thumb-Zone Dock */}
       <MobileBottomBar
+        mobileTab={mobileTab}
+        onToggleTab={() =>
+          setMobileTab((prev) => (prev === "editor" ? "preview" : "editor"))
+        }
         onDownloadPdf={handleDownloadPdf}
-        onOpenPreview={() => setIsPreviewModalOpen(true)}
+        onShare={() => setIsShareModalOpen(true)}
         onPrint={handlePrint}
         isGenerating={isGenerating}
         progressText={progressText}
       />
 
-      {/* 6. FULLSCREEN PREVIEW MODAL */}
+      {/* Fullscreen Preview Modal */}
       <PreviewModal
         isOpen={isPreviewModalOpen}
         onClose={() => setIsPreviewModalOpen(false)}
@@ -428,7 +492,14 @@ export default function Home() {
         progressText={progressText}
       />
 
-      {/* 7. UNRENDERED 1:1 CANVASES FOR HIGH-RES EXPORT & PRINT */}
+      {/* Share & Website Link Preview Modal */}
+      <ShareModal
+        isOpen={isShareModalOpen}
+        onClose={() => setIsShareModalOpen(false)}
+        shareUrl="https://frontpage.ceimran.in"
+      />
+
+      {/* Hidden 1:1 Unscaled Export & Print Canvas */}
       <div
         style={{
           position: "fixed",
@@ -441,11 +512,7 @@ export default function Home() {
         }}
         aria-hidden="true"
       >
-        <FrontPageCanvas
-          ref={exportCanvasRef}
-          data={formData}
-          useImageHeader={useScannedHeader}
-        />
+        <FrontPageCanvas ref={exportCanvasRef} data={formData} />
       </div>
     </div>
   );

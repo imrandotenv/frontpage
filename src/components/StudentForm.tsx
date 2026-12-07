@@ -1,16 +1,9 @@
 "use client";
 
 import React, { useState } from "react";
-import {
-  StudentFormData,
-  TemplateId,
-} from "@/types";
+import { StudentFormData, TemplateId } from "@/types";
 import { TemplateSelector } from "./TemplateSelector";
-import {
-  RotateCcw,
-  CheckCircle2,
-  ChevronDown,
-} from "lucide-react";
+import { RotateCcw, CheckCircle2, ChevronDown } from "lucide-react";
 
 interface StudentFormProps {
   data: StudentFormData;
@@ -58,7 +51,10 @@ export const StudentForm: React.FC<StudentFormProps> = ({
 }) => {
   const [showInstitutionOverride, setShowInstitutionOverride] = useState(false);
 
-  const handleFieldChange = (field: keyof StudentFormData, value: any) => {
+  const handleFieldChange = <K extends keyof StudentFormData>(
+    field: K,
+    value: StudentFormData[K]
+  ) => {
     onChange({
       ...data,
       [field]: value,
@@ -73,7 +69,7 @@ export const StudentForm: React.FC<StudentFormProps> = ({
     });
   };
 
-  const applySubjectQuickPreset = (preset: typeof SUBJECT_PRESETS[0]) => {
+  const applySubjectQuickPreset = (preset: (typeof SUBJECT_PRESETS)[0]) => {
     onChange({
       ...data,
       paperName: preset.title,
@@ -126,34 +122,43 @@ export const StudentForm: React.FC<StudentFormProps> = ({
   );
 
   return (
-    <div className="space-y-4">
-      {/* Template Selector */}
+    <div className="grid grid-cols-1 gap-3.5">
+      {/* Bento 1: Template Gallery */}
       <TemplateSelector
         selectedId={data.templateId || "classic"}
         onSelect={(id: TemplateId) => handleFieldChange("templateId", id)}
       />
 
-      {/* Quick Subject Presets */}
-      <div className="bg-white rounded-xl p-3 border border-slate-200">
-        <div className="text-xs font-semibold text-slate-700 mb-2">
-          Subject Presets
+      {/* Bento 2: Subject Presets Strip */}
+      <div className="bento-card p-3.5">
+        <div className="flex items-center justify-between mb-2">
+          <span className="text-xs font-bold uppercase tracking-wider text-slate-800">
+            Subject Presets
+          </span>
         </div>
         <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar">
-          {SUBJECT_PRESETS.map((p) => (
-            <button
-              key={p.code}
-              type="button"
-              onClick={() => applySubjectQuickPreset(p)}
-              className="shrink-0 px-2.5 py-1 rounded-md text-xs font-medium bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 transition"
-            >
-              {p.name}
-            </button>
-          ))}
+          {SUBJECT_PRESETS.map((p) => {
+            const active = data.paperCode === p.code;
+            return (
+              <button
+                key={p.code}
+                type="button"
+                onClick={() => applySubjectQuickPreset(p)}
+                className={`shrink-0 min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all active:scale-95 ${
+                  active
+                    ? "bg-slate-950 border-slate-950 text-white"
+                    : "bg-slate-50 hover:bg-slate-100 border-slate-200/80 text-slate-700"
+                }`}
+              >
+                {p.name}
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      {/* Student Details */}
-      <section className="rounded-xl border border-slate-200 bg-white p-4 space-y-3.5">
+      {/* Bento 3: Student & Academic Details */}
+      <section className="bento-card p-4 space-y-3.5">
         <div className="flex items-center justify-between pb-2 border-b border-slate-100">
           <h2 className="text-xs font-bold uppercase tracking-wider text-slate-800">
             Student Details
@@ -161,16 +166,16 @@ export const StudentForm: React.FC<StudentFormProps> = ({
           <button
             type="button"
             onClick={onSaveToLocalStorage}
-            className="text-xs text-slate-500 hover:text-slate-800 flex items-center gap-1"
+            className="min-h-[32px] px-2.5 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200/80 text-xs font-medium text-slate-600 hover:text-slate-900 flex items-center gap-1.5 active:scale-95 transition-all"
             title="Save to this browser"
           >
             {isSaved ? (
               <>
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                <span>Saved</span>
+                <span className="text-emerald-700">Saved</span>
               </>
             ) : (
-              <span>Save Details</span>
+              <span>Save</span>
             )}
           </button>
         </div>
@@ -185,7 +190,7 @@ export const StudentForm: React.FC<StudentFormProps> = ({
               value={data.studentName}
               onChange={(e) => handleFieldChange("studentName", e.target.value)}
               placeholder="e.g. AARAV SHARMA"
-              className="w-full rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:border-slate-800 focus:outline-none uppercase"
+              className="w-full min-h-[42px] rounded-xl border border-slate-200 bg-slate-50/40 focus:bg-white px-3 py-2 text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none uppercase transition-colors"
             />
           </div>
 
@@ -195,145 +200,17 @@ export const StudentForm: React.FC<StudentFormProps> = ({
             </label>
             <input
               type="text"
+              inputMode="numeric"
               value={data.universityRollNo}
               onChange={(e) => handleFieldChange("universityRollNo", e.target.value)}
               placeholder="e.g. 24500124018"
-              className="w-full rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-mono font-medium text-slate-900 placeholder:text-slate-400 focus:border-slate-800 focus:outline-none uppercase"
+              className="w-full min-h-[42px] rounded-xl border border-slate-200 bg-slate-50/40 focus:bg-white px-3 py-2 text-xs font-mono font-medium text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none uppercase transition-colors"
             />
           </div>
         </div>
 
-        <div>
-          <div className="flex items-center justify-between mb-1">
-            <label className="text-xs font-medium text-slate-600">
-              Course
-            </label>
-            <div className="flex gap-1">
-              {COURSES.map((c) => (
-                <button
-                  key={c}
-                  type="button"
-                  onClick={() => handleFieldChange("course", c)}
-                  className={`text-[10px] px-2 py-0.5 rounded font-medium ${
-                    data.course === c
-                      ? "bg-slate-900 text-white"
-                      : "bg-slate-100 hover:bg-slate-200 text-slate-600"
-                  }`}
-                >
-                  {c}
-                </button>
-              ))}
-            </div>
-          </div>
-          <input
-            type="text"
-            value={data.course}
-            onChange={(e) => handleFieldChange("course", e.target.value)}
-            placeholder="e.g. B.TECH"
-            className="w-full rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-900 focus:border-slate-800 focus:outline-none uppercase"
-          />
-        </div>
-
-        <div>
-          <div className="flex items-center justify-between mb-1">
-            <label className="text-xs font-medium text-slate-600">
-              Stream / Branch
-            </label>
-            <div className="flex gap-1">
-              {STREAMS.map((s) => (
-                <button
-                  key={s.short}
-                  type="button"
-                  onClick={() => handleFieldChange("stream", s.full)}
-                  className={`text-[10px] px-2 py-0.5 rounded font-medium ${
-                    data.stream === s.full
-                      ? "bg-slate-900 text-white"
-                      : "bg-slate-100 hover:bg-slate-200 text-slate-600"
-                  }`}
-                >
-                  {s.short}
-                </button>
-              ))}
-            </div>
-          </div>
-          <input
-            type="text"
-            value={data.stream}
-            onChange={(e) => handleFieldChange("stream", e.target.value)}
-            placeholder="e.g. COMPUTER SCIENCE & ENGINEERING"
-            className="w-full rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-900 focus:border-slate-800 focus:outline-none uppercase"
-          />
-        </div>
-
-        <div>
-          <label className="block text-xs font-medium text-slate-600 mb-1.5">
-            Semester
-          </label>
-          <div className="grid grid-cols-4 sm:grid-cols-8 gap-1">
-            {SEMESTERS.map(({ label, sem, year }) => {
-              const isSelected =
-                currentSemPill?.sem === sem ||
-                data.semester === sem ||
-                data.semester === label;
-              return (
-                <button
-                  key={sem}
-                  type="button"
-                  onClick={() => handleSemesterSelect(sem, year)}
-                  className={`py-1.5 rounded text-xs font-semibold border text-center transition-colors ${
-                    isSelected
-                      ? "border-slate-900 bg-slate-900 text-white"
-                      : "border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700"
-                  }`}
-                >
-                  {label}
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="grid grid-cols-3 gap-2 mt-2">
-            <div>
-              <span className="text-[10px] text-slate-400 block mb-0.5">Semester</span>
-              <input
-                type="text"
-                value={data.semester}
-                onChange={(e) => handleFieldChange("semester", e.target.value)}
-                placeholder="3RD SEMESTER"
-                className="w-full rounded-md border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-900 focus:border-slate-800 focus:outline-none uppercase"
-              />
-            </div>
-            <div>
-              <span className="text-[10px] text-slate-400 block mb-0.5">Year</span>
-              <input
-                type="text"
-                value={data.year}
-                onChange={(e) => handleFieldChange("year", e.target.value)}
-                placeholder="2ND YEAR"
-                className="w-full rounded-md border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-900 focus:border-slate-800 focus:outline-none uppercase"
-              />
-            </div>
-            <div>
-              <span className="text-[10px] text-slate-400 block mb-0.5">Session</span>
-              <input
-                type="text"
-                value={data.session}
-                onChange={(e) => handleFieldChange("session", e.target.value)}
-                placeholder="2025-2026"
-                className="w-full rounded-md border border-slate-200 px-2.5 py-1 text-xs font-mono font-medium text-slate-900 focus:border-slate-800 focus:outline-none uppercase"
-              />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Coursework & Paper Details */}
-      <section className="rounded-xl border border-slate-200 bg-white p-4 space-y-3">
-        <h2 className="text-xs font-bold uppercase tracking-wider text-slate-800 pb-2 border-b border-slate-100">
-          Coursework &amp; Subject
-        </h2>
-
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        {/* Coursework Pair inside Student Card */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
           <div className="sm:col-span-2">
             <label className="block text-xs font-medium text-slate-600 mb-1">
               Paper / Subject Name
@@ -343,7 +220,7 @@ export const StudentForm: React.FC<StudentFormProps> = ({
               value={data.paperName}
               onChange={(e) => handleFieldChange("paperName", e.target.value)}
               placeholder="e.g. DATA STRUCTURES & ALGORITHMS"
-              className="w-full rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-900 focus:border-slate-800 focus:outline-none uppercase"
+              className="w-full min-h-[42px] rounded-xl border border-slate-200 bg-slate-50/40 focus:bg-white px-3 py-2 text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none uppercase transition-colors"
             />
           </div>
 
@@ -356,44 +233,169 @@ export const StudentForm: React.FC<StudentFormProps> = ({
               value={data.paperCode}
               onChange={(e) => handleFieldChange("paperCode", e.target.value)}
               placeholder="e.g. PCC-CS301"
-              className="w-full rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-mono font-medium text-slate-900 focus:border-slate-800 focus:outline-none uppercase"
+              className="w-full min-h-[42px] rounded-xl border border-slate-200 bg-slate-50/40 focus:bg-white px-3 py-2 text-xs font-mono font-medium text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none uppercase transition-colors"
             />
+          </div>
+        </div>
+
+        {/* Course & Stream Bento Sub-Grid */}
+        <div className="grid grid-cols-1 gap-3 pt-1">
+          <div className="rounded-xl bg-slate-50/70 border border-slate-200/70 p-3 space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <label className="text-xs font-medium text-slate-600">Course</label>
+              <div className="flex flex-wrap gap-1">
+                {COURSES.map((c) => (
+                  <button
+                    key={c}
+                    type="button"
+                    onClick={() => handleFieldChange("course", c)}
+                    className={`min-h-[28px] text-[10px] px-2.5 py-1 rounded-lg font-semibold transition-all active:scale-95 ${
+                      data.course === c
+                        ? "bg-slate-950 text-white"
+                        : "bg-white hover:bg-slate-100 text-slate-600 border border-slate-200/80"
+                    }`}
+                  >
+                    {c}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <input
+              type="text"
+              value={data.course}
+              onChange={(e) => handleFieldChange("course", e.target.value)}
+              placeholder="e.g. B.TECH"
+              className="w-full min-h-[40px] rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-900 focus:border-slate-900 focus:outline-none uppercase"
+            />
+          </div>
+
+          <div className="rounded-xl bg-slate-50/70 border border-slate-200/70 p-3 space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <label className="text-xs font-medium text-slate-600">
+                Stream / Branch
+              </label>
+              <div className="flex flex-wrap gap-1">
+                {STREAMS.map((s) => (
+                  <button
+                    key={s.short}
+                    type="button"
+                    onClick={() => handleFieldChange("stream", s.full)}
+                    className={`min-h-[28px] text-[10px] px-2.5 py-1 rounded-lg font-semibold transition-all active:scale-95 ${
+                      data.stream === s.full
+                        ? "bg-slate-950 text-white"
+                        : "bg-white hover:bg-slate-100 text-slate-600 border border-slate-200/80"
+                    }`}
+                  >
+                    {s.short}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <input
+              type="text"
+              value={data.stream}
+              onChange={(e) => handleFieldChange("stream", e.target.value)}
+              placeholder="e.g. COMPUTER SCIENCE & ENGINEERING"
+              className="w-full min-h-[40px] rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-900 focus:border-slate-900 focus:outline-none uppercase"
+            />
+          </div>
+        </div>
+
+        {/* Semester & Session Grid */}
+        <div className="rounded-xl bg-slate-50/70 border border-slate-200/70 p-3 space-y-2.5">
+          <label className="block text-xs font-medium text-slate-600">
+            Semester &amp; Session
+          </label>
+          <div className="grid grid-cols-4 sm:grid-cols-8 gap-1.5">
+            {SEMESTERS.map(({ label, sem, year }) => {
+              const isSelected =
+                currentSemPill?.sem === sem ||
+                data.semester === sem ||
+                data.semester === label;
+              return (
+                <button
+                  key={sem}
+                  type="button"
+                  onClick={() => handleSemesterSelect(sem, year)}
+                  className={`min-h-[36px] py-1.5 rounded-lg text-xs font-semibold border text-center transition-all active:scale-95 ${
+                    isSelected
+                      ? "border-slate-950 bg-slate-950 text-white shadow-2xs"
+                      : "border-slate-200 bg-white hover:bg-slate-100 text-slate-700"
+                  }`}
+                >
+                  {label}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="grid grid-cols-3 gap-2">
+            <div>
+              <span className="text-[10px] text-slate-500 block mb-0.5">Semester</span>
+              <input
+                type="text"
+                value={data.semester}
+                onChange={(e) => handleFieldChange("semester", e.target.value)}
+                placeholder="3RD SEMESTER"
+                className="w-full min-h-[38px] rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-900 focus:border-slate-900 focus:outline-none uppercase"
+              />
+            </div>
+            <div>
+              <span className="text-[10px] text-slate-500 block mb-0.5">Year</span>
+              <input
+                type="text"
+                value={data.year}
+                onChange={(e) => handleFieldChange("year", e.target.value)}
+                placeholder="2ND YEAR"
+                className="w-full min-h-[38px] rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-900 focus:border-slate-900 focus:outline-none uppercase"
+              />
+            </div>
+            <div>
+              <span className="text-[10px] text-slate-500 block mb-0.5">Session</span>
+              <input
+                type="text"
+                value={data.session}
+                onChange={(e) => handleFieldChange("session", e.target.value)}
+                placeholder="2025-2026"
+                className="w-full min-h-[38px] rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-mono font-medium text-slate-900 focus:border-slate-900 focus:outline-none uppercase"
+              />
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Optional Fields */}
-      <section className="rounded-xl border border-slate-200 bg-white p-4 space-y-3">
-        <div className="flex items-center justify-between pb-2 border-b border-slate-100">
+      {/* Bento 4: Optional Fields */}
+      <section className="bento-card p-4 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
           <h2 className="text-xs font-bold uppercase tracking-wider text-slate-800">
             Optional Fields
           </h2>
-          <div className="flex flex-wrap gap-1">
+          <div className="flex flex-wrap gap-1.5">
             <button
               type="button"
               onClick={() => quickAddCustomField("REGISTRATION NO.", "")}
-              className="text-[10px] px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700"
+              className="min-h-[30px] text-[11px] font-medium px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 active:scale-95 transition-all"
             >
               + Reg No.
             </button>
             <button
               type="button"
               onClick={() => quickAddCustomField("SUBMITTED TO", "")}
-              className="text-[10px] px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700"
+              className="min-h-[30px] text-[11px] font-medium px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 active:scale-95 transition-all"
             >
               + Submitted To
             </button>
             <button
               type="button"
               onClick={() => quickAddCustomField("ASSIGNMENT TOPIC", "")}
-              className="text-[10px] px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700"
+              className="min-h-[30px] text-[11px] font-medium px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 active:scale-95 transition-all"
             >
               + Topic
             </button>
             <button
               type="button"
               onClick={() => quickAddCustomField("SUBMISSION DATE", "")}
-              className="text-[10px] px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700"
+              className="min-h-[30px] text-[11px] font-medium px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 active:scale-95 transition-all"
             >
               + Date
             </button>
@@ -407,61 +409,66 @@ export const StudentForm: React.FC<StudentFormProps> = ({
               .map((field) => (
                 <div
                   key={field.id}
-                  className="flex items-center gap-2"
+                  className="flex flex-col sm:flex-row sm:items-center gap-2 p-2.5 sm:p-0 rounded-xl sm:rounded-none bg-slate-50/70 sm:bg-transparent border sm:border-0 border-slate-200/70"
                 >
                   <input
                     type="text"
                     value={field.label}
                     onChange={(e) => updateCustomField(field.id, "label", e.target.value)}
                     placeholder="LABEL"
-                    className="w-1/3 rounded-md border border-slate-200 px-2 py-1 text-xs font-semibold text-slate-700 uppercase focus:outline-none"
+                    className="w-full sm:w-2/5 min-h-[38px] rounded-xl border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 uppercase focus:border-slate-900 focus:outline-none"
                   />
-                  <input
-                    type="text"
-                    value={field.value}
-                    onChange={(e) => updateCustomField(field.id, "value", e.target.value)}
-                    placeholder="VALUE"
-                    className="flex-1 rounded-md border border-slate-200 px-2 py-1 text-xs font-medium text-slate-900 uppercase focus:outline-none"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => removeCustomField(field.id)}
-                    className="text-slate-400 hover:text-red-500 text-xs px-1"
-                  >
-                    ✕
-                  </button>
+                  <div className="flex items-center gap-2 flex-1">
+                    <input
+                      type="text"
+                      value={field.value}
+                      onChange={(e) => updateCustomField(field.id, "value", e.target.value)}
+                      placeholder="VALUE"
+                      className="flex-1 min-h-[38px] rounded-xl border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-900 uppercase focus:border-slate-900 focus:outline-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => removeCustomField(field.id)}
+                      className="min-h-[38px] min-w-[38px] rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 text-xs flex items-center justify-center transition-colors shrink-0"
+                      aria-label="Remove field"
+                    >
+                      ✕
+                    </button>
+                  </div>
                 </div>
               ))}
           </div>
         )}
       </section>
 
-      {/* Sheet Settings */}
-      <section className="rounded-xl border border-slate-200 bg-white p-4 space-y-3">
+      {/* Bento 5: Sheet Settings */}
+      <section className="bento-card p-4 space-y-3">
         <div className="flex items-center justify-between pb-2 border-b border-slate-100">
           <h2 className="text-xs font-bold uppercase tracking-wider text-slate-800">
             Sheet Settings
           </h2>
-          <label className="inline-flex items-center gap-1.5 cursor-pointer select-none">
+          <label className="inline-flex items-center gap-2 cursor-pointer select-none min-h-[32px]">
             <input
               type="checkbox"
               checked={data.autoUppercase}
               onChange={(e) => handleFieldChange("autoUppercase", e.target.checked)}
-              className="rounded border-slate-300 text-slate-900 focus:ring-0 w-3.5 h-3.5"
+              className="rounded border-slate-300 text-slate-900 focus:ring-0 w-4 h-4"
             />
-            <span className="text-xs text-slate-600">Uppercase</span>
+            <span className="text-xs font-medium text-slate-600">Uppercase</span>
           </label>
         </div>
 
-        <div className="grid grid-cols-2 gap-2.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
-            <label className="block text-[10px] uppercase text-slate-500 mb-1">
+            <label className="block text-[10px] uppercase font-semibold text-slate-500 mb-1">
               Font
             </label>
             <select
               value={data.fontFamily}
-              onChange={(e) => handleFieldChange("fontFamily", e.target.value)}
-              className="w-full rounded-md border border-slate-200 bg-white px-2 py-1 text-xs text-slate-800 focus:outline-none"
+              onChange={(e) =>
+                handleFieldChange("fontFamily", e.target.value as StudentFormData["fontFamily"])
+              }
+              className="w-full min-h-[40px] rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-800 focus:border-slate-900 focus:outline-none"
             >
               <option value="chakra">Chakra Petch (Athletic)</option>
               <option value="mono">JetBrains Mono</option>
@@ -472,13 +479,15 @@ export const StudentForm: React.FC<StudentFormProps> = ({
           </div>
 
           <div>
-            <label className="block text-[10px] uppercase text-slate-500 mb-1">
+            <label className="block text-[10px] uppercase font-semibold text-slate-500 mb-1">
               Signatures
             </label>
             <select
               value={data.signatures || "show"}
-              onChange={(e) => handleFieldChange("signatures", e.target.value)}
-              className="w-full rounded-md border border-slate-200 bg-white px-2 py-1 text-xs text-slate-800 focus:outline-none"
+              onChange={(e) =>
+                handleFieldChange("signatures", e.target.value as StudentFormData["signatures"])
+              }
+              className="w-full min-h-[40px] rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-800 focus:border-slate-900 focus:outline-none"
             >
               <option value="show">Student + Faculty</option>
               <option value="minimal">Minimal Footer Only</option>
@@ -492,45 +501,45 @@ export const StudentForm: React.FC<StudentFormProps> = ({
           onToggle={(e) => setShowInstitutionOverride(e.currentTarget.open)}
           className="group pt-2 border-t border-slate-100"
         >
-          <summary className="cursor-pointer list-none flex items-center justify-between text-xs text-slate-600">
+          <summary className="cursor-pointer list-none min-h-[36px] flex items-center justify-between text-xs font-medium text-slate-600">
             <span>Institution Header &amp; Photo</span>
-            <ChevronDown className="w-3.5 h-3.5 text-slate-400 transition group-open:rotate-180" />
+            <ChevronDown className="w-4 h-4 text-slate-400 transition group-open:rotate-180" />
           </summary>
-          <div className="mt-2 space-y-2">
+          <div className="mt-2.5 space-y-2.5">
             <div>
-              <span className="text-[10px] text-slate-400 block mb-0.5">College Name</span>
+              <span className="text-[10px] text-slate-500 block mb-1">College Name</span>
               <input
                 type="text"
                 value={data.collegeName || ""}
                 onChange={(e) => handleFieldChange("collegeName", e.target.value)}
                 placeholder="SANAKA EDUCATIONAL TRUST'S GROUP OF INSTITUTIONS"
-                className="w-full rounded border border-slate-200 px-2 py-1 text-xs uppercase focus:outline-none"
+                className="w-full min-h-[38px] rounded-xl border border-slate-200 px-2.5 py-1 text-xs uppercase focus:border-slate-900 focus:outline-none"
               />
             </div>
             <div>
-              <span className="text-[10px] text-slate-400 block mb-0.5">Affiliation</span>
+              <span className="text-[10px] text-slate-500 block mb-1">Affiliation</span>
               <input
                 type="text"
                 value={data.affiliation || ""}
                 onChange={(e) => handleFieldChange("affiliation", e.target.value)}
                 placeholder="AFFILIATED TO M.A.K.A.U.T"
-                className="w-full rounded border border-slate-200 px-2 py-1 text-xs uppercase focus:outline-none"
+                className="w-full min-h-[38px] rounded-xl border border-slate-200 px-2.5 py-1 text-xs uppercase focus:border-slate-900 focus:outline-none"
               />
             </div>
             {data.templateId === "classic" && (
               <div className="flex items-center justify-between pt-1">
                 <span className="text-xs text-slate-500">Campus Photo</span>
-                <div className="flex items-center gap-1.5">
+                <div className="flex items-center gap-2">
                   {data.customCampusImage && (
                     <button
                       type="button"
                       onClick={() => handleFieldChange("customCampusImage", undefined)}
-                      className="text-xs text-rose-600 hover:underline"
+                      className="text-xs text-rose-600 hover:underline font-medium"
                     >
                       Reset
                     </button>
                   )}
-                  <label className="text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 px-2 py-1 rounded cursor-pointer">
+                  <label className="min-h-[34px] text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-xl cursor-pointer inline-flex items-center">
                     <span>Upload</span>
                     <input
                       type="file"
@@ -540,7 +549,8 @@ export const StudentForm: React.FC<StudentFormProps> = ({
                         const file = e.target.files?.[0];
                         if (file) {
                           const reader = new FileReader();
-                          reader.onload = () => handleFieldChange("customCampusImage", reader.result as string);
+                          reader.onload = () =>
+                            handleFieldChange("customCampusImage", reader.result as string);
                           reader.readAsDataURL(file);
                         }
                       }}
@@ -553,15 +563,15 @@ export const StudentForm: React.FC<StudentFormProps> = ({
         </details>
       </section>
 
-      {/* Reset */}
-      <div className="flex justify-end">
+      {/* Reset Action */}
+      <div className="flex justify-end px-1">
         <button
           type="button"
           onClick={onReset}
-          className="flex items-center gap-1 text-xs text-slate-400 hover:text-slate-700 transition-colors"
+          className="min-h-[36px] px-2.5 rounded-lg flex items-center gap-1.5 text-xs text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
         >
-          <RotateCcw className="w-3 h-3" />
-          <span>Reset</span>
+          <RotateCcw className="w-3.5 h-3.5" />
+          <span>Reset Form</span>
         </button>
       </div>
     </div>
