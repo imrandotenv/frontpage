@@ -2,6 +2,7 @@
 
 import React from "react";
 import { Download, Loader2, Share2 } from "lucide-react";
+import { BrandLogo } from "./BrandLogo";
 
 interface NavbarProps {
   onDownloadPdf?: () => void;
@@ -23,9 +24,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
         {/* Brand */}
         <div className="flex items-center gap-2.5">
-          <div className="w-7 h-7 rounded-md bg-[#1e1b4b] text-white flex items-center justify-center font-bold text-xs">
-            FP
-          </div>
+          <BrandLogo className="w-7 h-7 shrink-0" />
           <span className="font-bold text-slate-900 text-base tracking-tight">
             FrontPage
           </span>

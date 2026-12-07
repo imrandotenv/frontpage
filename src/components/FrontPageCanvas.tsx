@@ -2,7 +2,6 @@
 
 import React, { forwardRef } from "react";
 import { StudentFormData } from "@/types";
-import { CanvasQrWatermark } from "./CanvasQrWatermark";
 import {
   SANAKA_LOGO_BASE64,
   SANAKA_BUILDING_BASE64,
@@ -401,30 +400,20 @@ export const FrontPageCanvas = forwardRef<HTMLDivElement, FrontPageCanvasProps>(
                   </RemovableSlot>
                 )}
 
-                {(isVisible("qrWatermark") || isVisible("footer")) && (
-                  <div className="pt-2 border-t border-slate-200 flex items-end justify-between text-[10px] text-slate-400 font-medium gap-3">
-                    <div className="flex items-center gap-2.5">
-                      <RemovableSlot
-                        elementKey="qrWatermark"
-                        label="QR Code"
-                        hiddenSet={hiddenSet}
-                        interactive={interactiveRemoveMode}
-                        onRemove={onRemoveElement}
-                      >
-                        <CanvasQrWatermark size={36} opacity={0.25} showCaption={true} />
-                      </RemovableSlot>
-                      <RemovableSlot
-                        elementKey="footer"
-                        label="Footer"
-                        hiddenSet={hiddenSet}
-                        interactive={interactiveRemoveMode}
-                        onRemove={onRemoveElement}
-                      >
-                        <span>{data.collegeName || "SANAKA GROUP OF INSTITUTIONS"}</span>
-                      </RemovableSlot>
+                {isVisible("footer") && (
+                  <RemovableSlot
+                    elementKey="footer"
+                    label="Footer"
+                    hiddenSet={hiddenSet}
+                    interactive={interactiveRemoveMode}
+                    onRemove={onRemoveElement}
+                    className="w-full"
+                  >
+                    <div className="pt-2 border-t border-slate-200 flex items-center justify-between text-[10px] text-slate-400 font-medium gap-3">
+                      <span>{data.collegeName || "SANAKA GROUP OF INSTITUTIONS"}</span>
+                      <span>{formatText(data.session)}</span>
                     </div>
-                    {isVisible("footer") && <span>{formatText(data.session)}</span>}
-                  </div>
+                  </RemovableSlot>
                 )}
               </div>
             </main>
@@ -674,30 +663,20 @@ export const FrontPageCanvas = forwardRef<HTMLDivElement, FrontPageCanvasProps>(
                 </RemovableSlot>
               )}
 
-              {(isVisible("qrWatermark") || isVisible("footer")) && (
-                <div className="pt-2 border-t border-slate-200 flex justify-between items-end text-[10px] font-mono text-slate-400 uppercase gap-3">
-                  <div className="flex items-center gap-3">
-                    <RemovableSlot
-                      elementKey="qrWatermark"
-                      label="QR Code"
-                      hiddenSet={hiddenSet}
-                      interactive={interactiveRemoveMode}
-                      onRemove={onRemoveElement}
-                    >
-                      <CanvasQrWatermark size={36} opacity={0.25} showCaption={true} />
-                    </RemovableSlot>
-                    <RemovableSlot
-                      elementKey="footer"
-                      label="Footer"
-                      hiddenSet={hiddenSet}
-                      interactive={interactiveRemoveMode}
-                      onRemove={onRemoveElement}
-                    >
-                      <span>SESSION: {formatText(data.session)}</span>
-                    </RemovableSlot>
+              {isVisible("footer") && (
+                <RemovableSlot
+                  elementKey="footer"
+                  label="Footer"
+                  hiddenSet={hiddenSet}
+                  interactive={interactiveRemoveMode}
+                  onRemove={onRemoveElement}
+                  className="w-full"
+                >
+                  <div className="pt-2 border-t border-slate-200 flex justify-between items-center text-[10px] font-mono text-slate-400 uppercase gap-3">
+                    <span>SESSION: {formatText(data.session)}</span>
+                    <span>{formatText(data.course)}</span>
                   </div>
-                  {isVisible("footer") && <span>{formatText(data.course)}</span>}
-                </div>
+                </RemovableSlot>
               )}
             </div>
           </div>
@@ -892,7 +871,7 @@ export const FrontPageCanvas = forwardRef<HTMLDivElement, FrontPageCanvasProps>(
             </div>
 
             {/* Evaluation Table */}
-            <div className="relative z-10 px-6 pb-3 space-y-2.5">
+            <div className="relative z-10 px-6 pb-4">
               {showSignatures && (
                 <RemovableSlot
                   elementKey="signatures"
@@ -937,17 +916,6 @@ export const FrontPageCanvas = forwardRef<HTMLDivElement, FrontPageCanvasProps>(
                   </table>
                 </RemovableSlot>
               )}
-              <div className="flex items-end justify-between pt-1">
-                <RemovableSlot
-                  elementKey="qrWatermark"
-                  label="QR Code"
-                  hiddenSet={hiddenSet}
-                  interactive={interactiveRemoveMode}
-                  onRemove={onRemoveElement}
-                >
-                  <CanvasQrWatermark size={36} opacity={0.25} showCaption={true} />
-                </RemovableSlot>
-              </div>
             </div>
           </div>
         )}
@@ -1129,7 +1097,7 @@ export const FrontPageCanvas = forwardRef<HTMLDivElement, FrontPageCanvasProps>(
                   </div>
                 </div>
 
-                <div className="space-y-3">
+                <div>
                   {showSignatures && (
                     <RemovableSlot
                       elementKey="signatures"
@@ -1138,7 +1106,7 @@ export const FrontPageCanvas = forwardRef<HTMLDivElement, FrontPageCanvasProps>(
                       interactive={interactiveRemoveMode}
                       onRemove={onRemoveElement}
                     >
-                      <div className="grid grid-cols-2 gap-16 pt-3 pb-1">
+                      <div className="grid grid-cols-2 gap-16 pt-3 pb-2">
                         <div className="border-t border-slate-900 pt-1 text-center">
                           <p className="text-xs font-semibold uppercase text-slate-800">
                             Student Signature
@@ -1152,17 +1120,6 @@ export const FrontPageCanvas = forwardRef<HTMLDivElement, FrontPageCanvasProps>(
                       </div>
                     </RemovableSlot>
                   )}
-                  <div className="flex items-end justify-between">
-                    <RemovableSlot
-                      elementKey="qrWatermark"
-                      label="QR Code"
-                      hiddenSet={hiddenSet}
-                      interactive={interactiveRemoveMode}
-                      onRemove={onRemoveElement}
-                    >
-                      <CanvasQrWatermark size={34} opacity={0.24} showCaption={true} />
-                    </RemovableSlot>
-                  </div>
                 </div>
               </div>
             </div>
@@ -1382,7 +1339,7 @@ export const FrontPageCanvas = forwardRef<HTMLDivElement, FrontPageCanvasProps>(
                 </table>
               </div>
 
-              <div className="space-y-3">
+              <div>
                 {showSignatures && (
                   <RemovableSlot
                     elementKey="signatures"
@@ -1401,17 +1358,6 @@ export const FrontPageCanvas = forwardRef<HTMLDivElement, FrontPageCanvasProps>(
                     </div>
                   </RemovableSlot>
                 )}
-                <div className="flex items-end justify-between">
-                  <RemovableSlot
-                    elementKey="qrWatermark"
-                    label="QR Code"
-                    hiddenSet={hiddenSet}
-                    interactive={interactiveRemoveMode}
-                    onRemove={onRemoveElement}
-                  >
-                    <CanvasQrWatermark size={34} opacity={0.25} showCaption={true} />
-                  </RemovableSlot>
-                </div>
               </div>
             </div>
           </div>
@@ -1491,7 +1437,7 @@ export const FrontPageCanvas = forwardRef<HTMLDivElement, FrontPageCanvasProps>(
               )}
             </div>
 
-            <div className="px-10 pt-6 pb-4 bg-slate-50 border-t border-slate-200 space-y-3">
+            <div className="px-10 py-6 bg-slate-50 border-t border-slate-200">
               <div className="grid grid-cols-2 gap-8">
                 <div className="space-y-1">
                   <span className="text-[10.5px] font-bold text-slate-500 uppercase block">
@@ -1563,17 +1509,6 @@ export const FrontPageCanvas = forwardRef<HTMLDivElement, FrontPageCanvasProps>(
                     </div>
                   </RemovableSlot>
                 </div>
-              </div>
-              <div className="flex items-end justify-between pt-1">
-                <RemovableSlot
-                  elementKey="qrWatermark"
-                  label="QR Code"
-                  hiddenSet={hiddenSet}
-                  interactive={interactiveRemoveMode}
-                  onRemove={onRemoveElement}
-                >
-                  <CanvasQrWatermark size={34} opacity={0.24} showCaption={true} />
-                </RemovableSlot>
               </div>
             </div>
 

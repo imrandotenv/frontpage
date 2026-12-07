@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { BrandLogo } from "./BrandLogo";
 
 interface FooterProps {
   onShare?: () => void;
@@ -10,8 +11,11 @@ export const Footer: React.FC<FooterProps> = ({ onShare }) => {
   return (
     <footer className="w-full bg-white border-t border-slate-200 mt-8 pt-4 pb-22 lg:pb-5 text-slate-500 text-xs no-print">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2.5">
-        <div className="text-slate-600">
-          <span className="font-semibold text-slate-900">FrontPage</span> — Free A4 Assignment Cover Generator
+        <div className="flex items-center gap-2 text-slate-600">
+          <BrandLogo className="w-5 h-5 shrink-0" />
+          <span className="font-semibold text-slate-900">FrontPage</span>
+          <span>—</span>
+          <span>Free A4 Assignment Cover Generator</span>
         </div>
 
         <div className="flex items-center gap-3 text-slate-500">

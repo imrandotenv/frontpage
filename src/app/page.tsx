@@ -15,6 +15,7 @@ import { Footer } from "@/components/Footer";
 import { MobileBottomBar } from "@/components/MobileBottomBar";
 import { PreviewModal } from "@/components/PreviewModal";
 import { ShareModal } from "@/components/ShareModal";
+import { CanvasQrWatermark } from "@/components/CanvasQrWatermark";
 import {
   generateFrontPagePdf,
   downloadFrontPageImage,
@@ -586,6 +587,36 @@ export default function Home() {
                   </div>
                 </div>
               </div>
+            </div>
+
+            {/* Clean Website QR Card (Open on phone / Share) */}
+            <div className="hidden lg:flex mt-3 bg-white rounded-xl border border-slate-200 p-3.5 items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="p-1 rounded-lg border border-slate-200 bg-white shrink-0">
+                  <CanvasQrWatermark
+                    url="https://frontpage.ceimran.in"
+                    size={48}
+                    opacity={0.95}
+                    showCaption={false}
+                  />
+                </div>
+                <div>
+                  <div className="text-xs font-semibold text-slate-900">
+                    Open on your phone
+                  </div>
+                  <div className="text-[11px] text-slate-500 font-mono">
+                    frontpage.ceimran.in
+                  </div>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setIsShareModalOpen(true)}
+                className="px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-medium text-slate-700 transition-colors shrink-0"
+              >
+                Copy / Share
+              </button>
             </div>
           </div>
         </div>

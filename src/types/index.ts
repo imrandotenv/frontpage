@@ -51,7 +51,6 @@ export const SHEET_ELEMENT_OPTIONS: SheetElementOption[] = [
   { key: 'logo', label: 'Logo', category: 'layout' },
   { key: 'campusPhoto', label: 'Campus Photo', category: 'layout' },
   { key: 'signatures', label: 'Signatures', category: 'layout' },
-  { key: 'qrWatermark', label: 'QR Code', category: 'layout' },
   { key: 'footer', label: 'Footer', category: 'layout' },
   { key: 'studentName', label: 'Name', category: 'fields' },
   { key: 'universityRollNo', label: 'Roll No.', category: 'fields' },
