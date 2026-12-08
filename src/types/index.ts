@@ -6,6 +6,41 @@ export type TemplateId =
   | 'technical'
   | 'executive';
 
+export type EditableFieldKey =
+  | 'collegeName'
+  | 'affiliation'
+  | 'studentName'
+  | 'universityRollNo'
+  | 'course'
+  | 'stream'
+  | 'semester'
+  | 'year'
+  | 'paperName'
+  | 'paperCode'
+  | 'session'
+  | `customLabel:${string}`
+  | `customValue:${string}`;
+
+export type ExportState = 'idle' | 'generating' | 'saved';
+export type ExportTarget = 'pdf' | 'png' | null;
+
+export interface ExportStatus {
+  target: ExportTarget;
+  state: ExportState;
+}
+
+export interface SavedSubject {
+  id: string;
+  paperName: string;
+  paperCode: string;
+  semester?: string;
+  year?: string;
+}
+
+export const STUDENT_STORAGE_KEY = 'covercraft_student_details';
+export const SAVED_SUBJECTS_STORAGE_KEY = 'covercraft_saved_subjects';
+export const MAX_SAVED_SUBJECTS = 8;
+
 export interface CustomField {
   id: string;
   label: string;
@@ -50,7 +85,10 @@ export const SHEET_ELEMENT_OPTIONS: SheetElementOption[] = [
   { key: 'header', label: 'Header', category: 'layout' },
   { key: 'logo', label: 'Logo', category: 'layout' },
   { key: 'campusPhoto', label: 'Campus Photo', category: 'layout' },
+  { key: 'titleBanner', label: 'Title Banner', category: 'layout' },
+  { key: 'marksTable', label: 'Marks Table', category: 'layout' },
   { key: 'signatures', label: 'Signatures', category: 'layout' },
+  { key: 'qrWatermark', label: 'QR Code', category: 'layout' },
   { key: 'footer', label: 'Footer', category: 'layout' },
   { key: 'studentName', label: 'Name', category: 'fields' },
   { key: 'universityRollNo', label: 'Roll No.', category: 'fields' },

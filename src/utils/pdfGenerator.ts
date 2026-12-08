@@ -6,14 +6,146 @@ export interface GeneratePdfOptions {
   element: HTMLElement;
   studentName?: string;
   paperCode?: string;
+  templateName?: string;
   pixelRatio?: number;
   onProgress?: (progress: number, stage: string) => void;
 }
 
+const dataUrlCache = new Map<string, string>();
+
+async function fetchAsDataUrl(url: string): Promise<string> {
+  const cached = dataUrlCache.get(url);
+  if (cached) return cached;
+
+  const response = await fetch(url, { cache: "force-cache" });
+  if (!response.ok) {
+    throw new Error(`Failed to load asset: ${url} (${response.status})`);
+  }
+  const blob = await response.blob();
+  const dataUrl = await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => resolve(String(reader.result));
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(blob);
+  });
+
+  dataUrlCache.set(url, dataUrl);
+  return dataUrl;
+}
+
+/**
+ * Temporarily inlines same-origin image paths (/assets/...) into cached data: URIs
+ * and awaits decode so html-to-image never outputs blank frames on Safari/WebViews.
+ */
+async function withInlinedImages<T>(
+  root: HTMLElement,
+  task: () => Promise<T>
+): Promise<T> {
+  const imgs = Array.from(root.querySelectorAll("img"));
+  const originals: Array<{ img: HTMLImageElement; src: string }> = [];
+
+  try {
+    await Promise.all(
+      imgs.map(async (img) => {
+        const currentSrc = img.getAttribute("src") || "";
+        if (!currentSrc || currentSrc.startsWith("data:") || currentSrc.startsWith("blob:")) {
+          if (img.decode) {
+            await img.decode().catch(() => {});
+          }
+          return;
+        }
+
+        try {
+          const resolvedUrl = new URL(currentSrc, window.location.href);
+          if (resolvedUrl.origin !== window.location.origin) return;
+
+          const dataUrl = await fetchAsDataUrl(resolvedUrl.href);
+          originals.push({ img, src: currentSrc });
+          img.setAttribute("src", dataUrl);
+          if (img.decode) {
+            await img.decode().catch(() => {});
+          }
+        } catch (err) {
+          console.warn("Could not inline image for export:", currentSrc, err);
+        }
+      })
+    );
+
+    return await task();
+  } finally {
+    for (const { img, src } of originals) {
+      img.setAttribute("src", src);
+    }
+  }
+}
+
+function sanitizePart(raw?: string, maxLen = 30): string {
+  if (!raw) return "";
+  return raw
+    .trim()
+    .replace(/[^a-zA-Z0-9_-]+/g, "_")
+    .replace(/^_+|_+$/g, "")
+    .slice(0, maxLen);
+}
+
+function buildExportFileName({
+  studentName,
+  paperCode,
+  templateName,
+  ext,
+}: {
+  studentName?: string;
+  paperCode?: string;
+  templateName?: string;
+  ext: "pdf" | "png";
+}): string {
+  const safeName = sanitizePart(studentName, 30);
+  const safeCode = sanitizePart(paperCode, 18);
+  const safeTemplate = sanitizePart(templateName, 24) || "Cover";
+
+  if (safeName && safeCode) {
+    return `${safeName}_${safeCode}_CoverCraft.${ext}`;
+  }
+  if (safeName) {
+    return `${safeName}_CoverCraft.${ext}`;
+  }
+  if (safeCode) {
+    return `${safeCode}_CoverCraft.${ext}`;
+  }
+  return `CoverCraft_${safeTemplate}_A4.${ext}`;
+}
+
+async function waitNextFrame(): Promise<void> {
+  await new Promise<void>((resolve) => {
+    window.requestAnimationFrame(() => resolve());
+  });
+}
+
+async function captureJpegForPdf(element: HTMLElement, pixelRatio: number): Promise<string> {
+  const options = {
+    quality: 0.92,
+    pixelRatio,
+    backgroundColor: "#ffffff",
+    cacheBust: false,
+  };
+
+  let imgData = await toJpeg(element, options);
+
+  // Safari/WebKit first-paint warm-up guard: retry once if SVG foreignObject rendered empty/tiny
+  if (!imgData || imgData.length < 15000) {
+    await toPng(element, { pixelRatio: 1, backgroundColor: "#ffffff" }).catch(() => "");
+    await waitNextFrame();
+    imgData = await toJpeg(element, options);
+  }
+
+  return imgData;
+}
+
 export async function generateFrontPagePdf({
   element,
-  studentName = "Student",
-  paperCode = "FrontPage",
+  studentName = "",
+  paperCode = "",
+  templateName = "Classic",
   pixelRatio = 2,
   onProgress,
 }: GeneratePdfOptions): Promise<void> {
@@ -30,23 +162,18 @@ export async function generateFrontPagePdf({
 
     onProgress?.(50, "Rendering crisp graphics...");
 
-    let imgData: string;
-    try {
-      // High-definition JPEG at configurable pixel ratio (2x standard, 3x print HD)
-      imgData = await toJpeg(element, {
-        quality: pixelRatio >= 3 ? 0.98 : 0.95,
-        pixelRatio,
-        backgroundColor: "#ffffff",
-        cacheBust: false,
-      });
-    } catch (renderError) {
-      console.warn("JPEG rendering fallback triggered:", renderError);
-      // Secondary fallback to PNG
-      imgData = await toPng(element, {
-        pixelRatio: 1.8,
-        backgroundColor: "#ffffff",
-      });
-    }
+    const imgData = await withInlinedImages(element, async () => {
+      try {
+        return await captureJpegForPdf(element, pixelRatio);
+      } catch (renderError) {
+        console.warn("JPEG rendering fallback triggered:", renderError);
+        return await toPng(element, {
+          pixelRatio: Math.min(pixelRatio, 2),
+          backgroundColor: "#ffffff",
+          cacheBust: false,
+        });
+      }
+    });
 
     onProgress?.(75, "Compiling A4 PDF document...");
 
@@ -58,19 +185,22 @@ export async function generateFrontPagePdf({
       compress: true,
     });
 
-    pdf.addImage(imgData, "JPEG", 0, 0, 210, 297, undefined, "FAST");
+    const imageFormat = imgData.startsWith("data:image/png") ? "PNG" : "JPEG";
+    pdf.addImage(imgData, imageFormat, 0, 0, 210, 297, undefined, "FAST");
 
     onProgress?.(90, "Finalizing download...");
 
-    const safeName = studentName.replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 30);
-    const safeCode = paperCode.replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 15);
-    const fileName = `FrontPage_${safeName || "Student"}_${safeCode || "Assignment"}.pdf`;
+    const fileName = buildExportFileName({
+      studentName,
+      paperCode,
+      templateName,
+      ext: "pdf",
+    });
 
     pdf.save(fileName);
 
     onProgress?.(100, "Completed!");
 
-    // Confetti celebration
     try {
       confetti({
         particleCount: 80,
@@ -83,7 +213,6 @@ export async function generateFrontPagePdf({
     }
   } catch (error) {
     console.error("Critical failure during PDF generation:", error);
-    // If client canvas completely fails (e.g. strict mobile lockdown), fallback to native browser print
     if (typeof window !== "undefined") {
       const shouldPrint = window.confirm(
         "Could not generate direct PDF file on this device. Would you like to use Quick Print (Save as PDF) instead?"
@@ -99,13 +228,15 @@ export async function generateFrontPagePdf({
 
 export async function downloadFrontPageImage({
   element,
-  studentName = "Student",
-  paperCode = "FrontPage",
+  studentName = "",
+  paperCode = "",
+  templateName = "Classic",
   pixelRatio = 2,
 }: {
   element: HTMLElement;
   studentName?: string;
   paperCode?: string;
+  templateName?: string;
   pixelRatio?: number;
 }): Promise<void> {
   if (typeof document !== "undefined" && document.fonts) {
@@ -116,15 +247,29 @@ export async function downloadFrontPageImage({
     }
   }
 
-  const dataUrl = await toPng(element, {
-    pixelRatio,
-    backgroundColor: "#ffffff",
-    cacheBust: false,
+  const dataUrl = await withInlinedImages(element, async () => {
+    const first = await toPng(element, {
+      pixelRatio,
+      backgroundColor: "#ffffff",
+      cacheBust: false,
+    });
+    if (!first || first.length < 15000) {
+      await waitNextFrame();
+      return await toPng(element, {
+        pixelRatio,
+        backgroundColor: "#ffffff",
+        cacheBust: false,
+      });
+    }
+    return first;
   });
 
-  const safeName = studentName.replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 30);
-  const safeCode = paperCode.replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 15);
-  const fileName = `FrontPage_${safeName || "Student"}_${safeCode || "Assignment"}.png`;
+  const fileName = buildExportFileName({
+    studentName,
+    paperCode,
+    templateName,
+    ext: "png",
+  });
 
   const link = document.createElement("a");
   link.download = fileName;

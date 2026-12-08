@@ -1,9 +1,15 @@
 "use client";
 
 import React, { useState } from "react";
-import { StudentFormData, TemplateId } from "@/types";
+import { LayoutGroup, motion } from "motion/react";
+import { EditableFieldKey, SavedSubject, StudentFormData, TemplateId } from "@/types";
 import { TemplateSelector } from "./TemplateSelector";
-import { RotateCcw, Check, ChevronDown } from "lucide-react";
+import { RotateCcw, Check, ChevronDown, BookmarkPlus, X } from "lucide-react";
+
+const PILL_TRANSITION = {
+  duration: 0.18,
+  ease: [0.23, 1, 0.32, 1] as [number, number, number, number],
+};
 
 interface StudentFormProps {
   data: StudentFormData;
@@ -11,6 +17,10 @@ interface StudentFormProps {
   onSaveToLocalStorage: () => void;
   onReset: () => void;
   isSaved: boolean;
+  onFieldFocus?: (field: EditableFieldKey | null) => void;
+  savedSubjects?: SavedSubject[];
+  onSaveSubject?: () => boolean;
+  onDeleteSavedSubject?: (id: string) => void;
 }
 
 const COURSES = ["B.TECH", "DIPLOMA", "B.PHARM", "B.ARCH", "MCA"];
@@ -47,8 +57,13 @@ export const StudentForm: React.FC<StudentFormProps> = ({
   onSaveToLocalStorage,
   onReset,
   isSaved,
+  onFieldFocus,
+  savedSubjects = [],
+  onSaveSubject,
+  onDeleteSavedSubject,
 }) => {
   const [showMoreOptions, setShowMoreOptions] = useState(false);
+  const [subjectJustSaved, setSubjectJustSaved] = useState(false);
 
   const handleFieldChange = <K extends keyof StudentFormData>(
     field: K,
@@ -121,10 +136,18 @@ export const StudentForm: React.FC<StudentFormProps> = ({
   );
 
   return (
-    <div className="bg-white rounded-xl border border-slate-200 divide-y divide-slate-100">
+    <div className="space-y-4">
       {/* 1. Choose Cover Layout */}
-      <section className="p-4 sm:p-5 space-y-3">
-        <h2 className="text-xs font-semibold text-slate-900">1. Choose Layout</h2>
+      <section
+        id="templates-section"
+        className="nb-card p-4 sm:p-5 space-y-3"
+      >
+        <div className="flex items-center gap-2">
+          <span className="px-1.5 py-0.5 rounded-md bg-[#FACC15] border border-[#111827] text-[#111827] font-mono text-[10px] font-black">
+            01
+          </span>
+          <h2 className="text-xs font-extrabold text-[#111827]">Choose Layout</h2>
+        </div>
         <TemplateSelector
           selectedId={data.templateId || "classic"}
           onSelect={(id: TemplateId) => handleFieldChange("templateId", id)}
@@ -132,9 +155,14 @@ export const StudentForm: React.FC<StudentFormProps> = ({
       </section>
 
       {/* 2. Student Details */}
-      <section className="p-4 sm:p-5 space-y-3.5">
+      <section className="nb-card p-4 sm:p-5 space-y-3.5">
         <div className="flex items-center justify-between">
-          <h2 className="text-xs font-semibold text-slate-900">2. Student Details</h2>
+          <div className="flex items-center gap-2">
+            <span className="px-1.5 py-0.5 rounded-md bg-[#FACC15] border border-[#111827] text-[#111827] font-mono text-[10px] font-black">
+              02
+            </span>
+            <h2 className="text-xs font-extrabold text-[#111827]">Student Details</h2>
+          </div>
           <button
             type="button"
             onClick={onSaveToLocalStorage}
@@ -156,9 +184,12 @@ export const StudentForm: React.FC<StudentFormProps> = ({
           <div>
             <label className="block text-xs text-slate-600 mb-1">Full Name</label>
             <input
+              id="student-name-input"
               type="text"
               value={data.studentName}
               onChange={(e) => handleFieldChange("studentName", e.target.value)}
+              onFocus={() => onFieldFocus?.("studentName")}
+              onBlur={() => onFieldFocus?.(null)}
               placeholder="e.g. AARAV SHARMA"
               className="w-full min-h-[40px] rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:border-[#1e1b4b] focus:outline-none uppercase"
             />
@@ -173,6 +204,8 @@ export const StudentForm: React.FC<StudentFormProps> = ({
               inputMode="numeric"
               value={data.universityRollNo}
               onChange={(e) => handleFieldChange("universityRollNo", e.target.value)}
+              onFocus={() => onFieldFocus?.("universityRollNo")}
+              onBlur={() => onFieldFocus?.(null)}
               placeholder="e.g. 24500124018"
               className="w-full min-h-[40px] rounded-lg border border-slate-200 px-3 py-2 text-xs font-mono font-medium text-slate-900 placeholder:text-slate-400 focus:border-[#1e1b4b] focus:outline-none uppercase"
             />
@@ -182,27 +215,42 @@ export const StudentForm: React.FC<StudentFormProps> = ({
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center justify-between gap-1.5">
             <label className="text-xs text-slate-600">Course</label>
-            <div className="flex flex-wrap gap-1">
-              {COURSES.map((c) => (
-                <button
-                  key={c}
-                  type="button"
-                  onClick={() => handleFieldChange("course", c)}
-                  className={`text-[11px] px-2 py-0.5 rounded border transition-colors ${
-                    data.course === c
-                      ? "bg-[#1e1b4b] border-[#1e1b4b] text-white"
-                      : "bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-600"
-                  }`}
-                >
-                  {c}
-                </button>
-              ))}
-            </div>
+            <LayoutGroup id="course-chips">
+              <div className="flex flex-wrap gap-1">
+                {COURSES.map((c) => {
+                  const active = data.course === c;
+                  return (
+                    <button
+                      key={c}
+                      type="button"
+                      onClick={() => handleFieldChange("course", c)}
+                      className={`relative text-[11px] px-2 py-0.5 rounded border transition-colors ${
+                        active
+                          ? "border-[#1e1b4b] text-white"
+                          : "bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-600"
+                      }`}
+                    >
+                      {active && (
+                        <motion.span
+                          layoutId="course-active-pill"
+                          transition={PILL_TRANSITION}
+                          className="absolute inset-0 rounded-[3px] bg-[#1e1b4b]"
+                          aria-hidden="true"
+                        />
+                      )}
+                      <span className="relative z-10">{c}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </LayoutGroup>
           </div>
           <input
             type="text"
             value={data.course}
             onChange={(e) => handleFieldChange("course", e.target.value)}
+            onFocus={() => onFieldFocus?.("course")}
+            onBlur={() => onFieldFocus?.(null)}
             placeholder="e.g. B.TECH"
             className="w-full min-h-[40px] rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-900 focus:border-[#1e1b4b] focus:outline-none uppercase"
           />
@@ -232,6 +280,8 @@ export const StudentForm: React.FC<StudentFormProps> = ({
             type="text"
             value={data.stream}
             onChange={(e) => handleFieldChange("stream", e.target.value)}
+            onFocus={() => onFieldFocus?.("stream")}
+            onBlur={() => onFieldFocus?.(null)}
             placeholder="e.g. COMPUTER SCIENCE & ENGINEERING"
             className="w-full min-h-[40px] rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-900 focus:border-[#1e1b4b] focus:outline-none uppercase"
           />
@@ -239,36 +289,48 @@ export const StudentForm: React.FC<StudentFormProps> = ({
 
         <div className="space-y-2">
           <label className="block text-xs text-slate-600">Semester &amp; Year</label>
-          <div className="grid grid-cols-4 sm:grid-cols-8 gap-1.5">
-            {SEMESTERS.map(({ label, sem, year }) => {
-              const isSelected =
-                currentSemPill?.sem === sem ||
-                data.semester === sem ||
-                data.semester === label;
-              return (
-                <button
-                  key={sem}
-                  type="button"
-                  onClick={() => handleSemesterSelect(sem, year)}
-                  className={`min-h-[34px] py-1 rounded-md text-xs font-medium border text-center transition-colors ${
-                    isSelected
-                      ? "border-[#1e1b4b] bg-[#1e1b4b] text-white"
-                      : "border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700"
-                  }`}
-                >
-                  {label}
-                </button>
-              );
-            })}
-          </div>
+          <LayoutGroup id="semester-chips">
+            <div className="grid grid-cols-4 sm:grid-cols-8 gap-1.5">
+              {SEMESTERS.map(({ label, sem, year }) => {
+                const isSelected =
+                  currentSemPill?.sem === sem ||
+                  data.semester === sem ||
+                  data.semester === label;
+                return (
+                  <button
+                    key={sem}
+                    type="button"
+                    onClick={() => handleSemesterSelect(sem, year)}
+                    className={`relative min-h-[34px] py-1 rounded-md text-xs font-medium border text-center transition-colors ${
+                      isSelected
+                        ? "border-[#1e1b4b] text-white"
+                        : "border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700"
+                    }`}
+                  >
+                    {isSelected && (
+                      <motion.span
+                        layoutId="semester-active-pill"
+                        transition={PILL_TRANSITION}
+                        className="absolute inset-0 rounded-[5px] bg-[#1e1b4b]"
+                        aria-hidden="true"
+                      />
+                    )}
+                    <span className="relative z-10">{label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </LayoutGroup>
 
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
             <div>
               <span className="text-[11px] text-slate-500 block mb-0.5">Semester</span>
               <input
                 type="text"
                 value={data.semester}
                 onChange={(e) => handleFieldChange("semester", e.target.value)}
+                onFocus={() => onFieldFocus?.("semester")}
+                onBlur={() => onFieldFocus?.(null)}
                 placeholder="3RD SEMESTER"
                 className="w-full min-h-[36px] rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-900 focus:border-[#1e1b4b] focus:outline-none uppercase"
               />
@@ -279,16 +341,20 @@ export const StudentForm: React.FC<StudentFormProps> = ({
                 type="text"
                 value={data.year}
                 onChange={(e) => handleFieldChange("year", e.target.value)}
+                onFocus={() => onFieldFocus?.("year")}
+                onBlur={() => onFieldFocus?.(null)}
                 placeholder="2ND YEAR"
                 className="w-full min-h-[36px] rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-900 focus:border-[#1e1b4b] focus:outline-none uppercase"
               />
             </div>
-            <div>
+            <div className="col-span-2 sm:col-span-1">
               <span className="text-[11px] text-slate-500 block mb-0.5">Session</span>
               <input
                 type="text"
                 value={data.session}
                 onChange={(e) => handleFieldChange("session", e.target.value)}
+                onFocus={() => onFieldFocus?.("session")}
+                onBlur={() => onFieldFocus?.(null)}
                 placeholder="2025-2026"
                 className="w-full min-h-[36px] rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-mono font-medium text-slate-900 focus:border-[#1e1b4b] focus:outline-none uppercase"
               />
@@ -298,9 +364,40 @@ export const StudentForm: React.FC<StudentFormProps> = ({
       </section>
 
       {/* 3. Subject & Paper */}
-      <section className="p-4 sm:p-5 space-y-3">
+      <section className="nb-card p-4 sm:p-5 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-xs font-semibold text-slate-900">3. Subject</h2>
+          <div className="flex items-center gap-2">
+            <span className="px-1.5 py-0.5 rounded-md bg-[#FACC15] border border-[#111827] text-[#111827] font-mono text-[10px] font-black">
+              03
+            </span>
+            <h2 className="text-xs font-extrabold text-[#111827]">Subject</h2>
+            {onSaveSubject && (
+              <button
+                type="button"
+                onClick={() => {
+                  if (onSaveSubject()) {
+                    setSubjectJustSaved(true);
+                    window.setTimeout(() => setSubjectJustSaved(false), 1800);
+                  }
+                }}
+                disabled={!data.paperName.trim() && !data.paperCode.trim()}
+                className="text-[11px] font-medium px-2 py-0.5 rounded border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 disabled:opacity-40 flex items-center gap-1 transition-colors"
+                title="Save this subject for 1-tap reuse"
+              >
+                {subjectJustSaved ? (
+                  <>
+                    <Check className="w-3 h-3 text-emerald-600" />
+                    <span className="text-emerald-700">Saved!</span>
+                  </>
+                ) : (
+                  <>
+                    <BookmarkPlus className="w-3 h-3" />
+                    <span>Save Subject</span>
+                  </>
+                )}
+              </button>
+            )}
+          </div>
           <div className="flex items-center gap-1 overflow-x-auto no-scrollbar">
             {SUBJECT_PRESETS.map((p) => {
               const active = data.paperCode === p.code;
@@ -322,6 +419,63 @@ export const StudentForm: React.FC<StudentFormProps> = ({
           </div>
         </div>
 
+        {savedSubjects.length > 0 && (
+          <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+            <span className="text-[10px] font-mono uppercase tracking-wider text-slate-400">
+              Saved:
+            </span>
+            {savedSubjects.map((sub) => {
+              const active =
+                data.paperCode === sub.paperCode &&
+                data.paperName === sub.paperName;
+              return (
+                <div
+                  key={sub.id}
+                  className={`inline-flex items-center rounded-md border text-[11px] font-medium overflow-hidden transition-colors ${
+                    active
+                      ? "bg-[#1e1b4b] border-[#1e1b4b] text-white"
+                      : "bg-indigo-50/70 border-indigo-200/80 text-indigo-950 hover:bg-indigo-100/80"
+                  }`}
+                >
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onChange({
+                        ...data,
+                        paperName: sub.paperName,
+                        paperCode: sub.paperCode,
+                        semester: sub.semester || data.semester,
+                        year: sub.year || data.year,
+                      })
+                    }
+                    className="px-2 py-0.5 truncate max-w-[170px]"
+                    title={`${sub.paperCode ? `${sub.paperCode} · ` : ""}${sub.paperName}`}
+                  >
+                    {sub.paperCode ? `${sub.paperCode} · ` : ""}
+                    {sub.paperName || "Untitled"}
+                  </button>
+                  {onDeleteSavedSubject && (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onDeleteSavedSubject(sub.id);
+                      }}
+                      className={`px-1.5 py-0.5 hover:bg-rose-500 hover:text-white transition-colors ${
+                        active ? "text-indigo-200" : "text-indigo-400"
+                      }`}
+                      aria-label={`Delete saved subject ${sub.paperCode || sub.paperName}`}
+                      title="Remove saved subject"
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
+
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div className="sm:col-span-2">
             <label className="block text-xs text-slate-600 mb-1">
@@ -331,6 +485,8 @@ export const StudentForm: React.FC<StudentFormProps> = ({
               type="text"
               value={data.paperName}
               onChange={(e) => handleFieldChange("paperName", e.target.value)}
+              onFocus={() => onFieldFocus?.("paperName")}
+              onBlur={() => onFieldFocus?.(null)}
               placeholder="e.g. DATA STRUCTURES & ALGORITHMS"
               className="w-full min-h-[40px] rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:border-[#1e1b4b] focus:outline-none uppercase"
             />
@@ -344,6 +500,8 @@ export const StudentForm: React.FC<StudentFormProps> = ({
               type="text"
               value={data.paperCode}
               onChange={(e) => handleFieldChange("paperCode", e.target.value)}
+              onFocus={() => onFieldFocus?.("paperCode")}
+              onBlur={() => onFieldFocus?.(null)}
               placeholder="e.g. PCC-CS301"
               className="w-full min-h-[40px] rounded-lg border border-slate-200 px-3 py-2 text-xs font-mono font-medium text-slate-900 placeholder:text-slate-400 focus:border-[#1e1b4b] focus:outline-none uppercase"
             />
@@ -352,11 +510,16 @@ export const StudentForm: React.FC<StudentFormProps> = ({
       </section>
 
       {/* 4. Extra Fields & College Header */}
-      <section className="p-4 sm:p-5 space-y-3">
+      <section className="nb-card p-4 sm:p-5 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-xs font-semibold text-slate-900">
-            4. Optional Fields
-          </h2>
+          <div className="flex items-center gap-2">
+            <span className="px-1.5 py-0.5 rounded-md bg-[#FACC15] border border-[#111827] text-[#111827] font-mono text-[10px] font-black">
+              04
+            </span>
+            <h2 className="text-xs font-extrabold text-[#111827]">
+              Optional Fields
+            </h2>
+          </div>
           <div className="flex flex-wrap gap-1.5">
             <button
               type="button"
@@ -402,6 +565,8 @@ export const StudentForm: React.FC<StudentFormProps> = ({
                     type="text"
                     value={field.label}
                     onChange={(e) => updateCustomField(field.id, "label", e.target.value)}
+                    onFocus={() => onFieldFocus?.(`customLabel:${field.id}`)}
+                    onBlur={() => onFieldFocus?.(null)}
                     placeholder="LABEL"
                     className="w-full sm:w-2/5 min-h-[38px] rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-700 uppercase focus:border-[#1e1b4b] focus:outline-none"
                   />
@@ -410,6 +575,8 @@ export const StudentForm: React.FC<StudentFormProps> = ({
                       type="text"
                       value={field.value}
                       onChange={(e) => updateCustomField(field.id, "value", e.target.value)}
+                      onFocus={() => onFieldFocus?.(`customValue:${field.id}`)}
+                      onBlur={() => onFieldFocus?.(null)}
                       placeholder="VALUE"
                       className="flex-1 min-h-[38px] rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-900 uppercase focus:border-[#1e1b4b] focus:outline-none"
                     />
@@ -487,6 +654,8 @@ export const StudentForm: React.FC<StudentFormProps> = ({
                 type="text"
                 value={data.collegeName || ""}
                 onChange={(e) => handleFieldChange("collegeName", e.target.value)}
+                onFocus={() => onFieldFocus?.("collegeName")}
+                onBlur={() => onFieldFocus?.(null)}
                 placeholder="SANAKA EDUCATIONAL TRUST'S GROUP OF INSTITUTIONS"
                 className="w-full min-h-[36px] rounded-lg border border-slate-200 px-2.5 py-1 text-xs uppercase focus:border-[#1e1b4b] focus:outline-none"
               />
@@ -498,6 +667,8 @@ export const StudentForm: React.FC<StudentFormProps> = ({
                 type="text"
                 value={data.affiliation || ""}
                 onChange={(e) => handleFieldChange("affiliation", e.target.value)}
+                onFocus={() => onFieldFocus?.("affiliation")}
+                onBlur={() => onFieldFocus?.(null)}
                 placeholder="AFFILIATED TO M.A.K.A.U.T"
                 className="w-full min-h-[36px] rounded-lg border border-slate-200 px-2.5 py-1 text-xs uppercase focus:border-[#1e1b4b] focus:outline-none"
               />

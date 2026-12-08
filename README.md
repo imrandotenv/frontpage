@@ -1,6 +1,6 @@
-# 📄 FrontPage — Instant A4 Assignment & Lab Report Cover Generator
+# 📄 CoverCraft — Instant A4 Assignment & Lab Report Cover Generator
 
-> **FrontPage** is a lightweight, mobile-first web application built to generate print-ready, high-resolution A4 (210mm × 297mm) cover sheets for assignments, engineering lab records, term projects, and seminar reports in seconds.
+> **CoverCraft** is a lightweight, mobile-first web application built to generate print-ready, high-resolution A4 (210mm × 297mm) cover sheets for assignments, engineering lab records, term projects, and seminar reports in seconds.
 
 ---
 
@@ -58,7 +58,7 @@
 1. Clone the repository:
    ```bash
    git clone https://github.com/imrandotenv/frontpage.git
-   cd frontpage
+   cd covercraft
    ```
 
 2. Install dependencies:

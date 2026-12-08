@@ -2,8 +2,54 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
+  --background: #FFFDF7;
+  --foreground: #111827;
+}
+
+.nb-card {
+  background-color: #ffffff;
+  border: 2px solid #111827;
+  border-radius: 0.75rem;
+  box-shadow: 4px 4px 0px #111827;
+}
+
+.nb-btn {
+  border: 2px solid #111827;
+  border-radius: 0.5rem;
+  box-shadow: 3px 3px 0px #111827;
+  transition: transform 150ms cubic-bezier(0.23, 1, 0.32, 1), box-shadow 150ms cubic-bezier(0.23, 1, 0.32, 1), background-color 150ms ease;
+}
+
+.nb-btn:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0px #111827;
+}
+
+.nb-btn:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+.nb-input {
+  background-color: #ffffff;
+  border: 2px solid #111827;
+  border-radius: 0.5rem;
+  box-shadow: 2px 2px 0px #111827;
+}
+
+.nb-input:focus {
+  outline: none;
+  box-shadow: 0 0 0 2px #2563EB, 2px 2px 0px #111827;
+  background-color: #FFFDF7;
+}
+
+.nb-blueprint-mat,
+.swiss-dot-mat {
+  background-color: #EBF7EE;
+  background-image:
+    linear-gradient(to right, rgba(17, 24, 39, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(17, 24, 39, 0.08) 1px, transparent 1px);
+  background-size: 24px 24px;
 }
 
 html {
@@ -31,10 +77,46 @@ a,
 }
 
 @media (pointer: coarse) {
-  input,
-  textarea,
+  input:not(.covercraft-inline-input),
+  textarea:not(.covercraft-inline-input),
   select {
     font-size: 16px !important;
+  }
+}
+
+/* Hover-only pointer gating for removable preview slots & inline edit affordance */
+.slot-remove-btn {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 150ms cubic-bezier(0.23, 1, 0.32, 1), transform 150ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.slot-remove-btn[data-pinned="true"] {
+  opacity: 0.95;
+  pointer-events: auto;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .slot-tier-section:hover:not(:has(.slot-tier-leaf:hover)) {
+    outline: 1px dashed rgba(99, 102, 241, 0.55);
+    outline-offset: 2px;
+  }
+  .slot-tier-section:hover:not(:has(.slot-tier-leaf:hover)) > .slot-remove-btn,
+  .slot-tier-leaf:hover > .slot-remove-btn {
+    opacity: 0.95;
+    pointer-events: auto;
+  }
+  .slot-tier-leaf:hover {
+    outline: 1px dashed rgba(99, 102, 241, 0.6);
+    outline-offset: 2px;
+  }
+  .slot-remove-btn:hover {
+    opacity: 1 !important;
+  }
+  .editable-slot-cue:hover {
+    outline: 1px dashed rgba(99, 102, 241, 0.72);
+    outline-offset: 2px;
+    border-radius: 2px;
   }
 }
 
@@ -106,7 +188,7 @@ a,
     margin: 0 auto !important;
   }
 
-  #frontpage-print-container {
+  #covercraft-print-container {
     display: block !important;
     width: 210mm !important;
     height: 297mm !important;
