@@ -3,7 +3,7 @@ import "./globals.css";
 import { SITE_NAME, SITE_URL } from "@/constants/site";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || SITE_URL;
-const ogImageUrl = `${siteUrl}/og-preview.png`;
+const ogImageUrl = `${siteUrl}/og-covercraft.png`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

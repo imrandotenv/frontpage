@@ -20,12 +20,12 @@ interface CanvasQrWatermarkProps {
  */
 export const CanvasQrWatermark: React.FC<CanvasQrWatermarkProps> = ({
   url = SITE_QR_URL,
-  size = 38,
-  color = "#0f172a",
-  opacity = 0.94,
+  size = 58,
+  color = "#1e293b",
+  opacity = 0.68,
   className = "",
   showCaption = true,
-  layout = "horizontal",
+  layout = "vertical",
 }) => {
   const { pathData, moduleCount } = useMemo(() => {
     const qr = QRCode.create(url, { errorCorrectionLevel: "M" });
@@ -49,7 +49,7 @@ export const CanvasQrWatermark: React.FC<CanvasQrWatermarkProps> = ({
 
   const qrBox = (
     <div
-      className="rounded-[2px] p-[2px] border border-slate-200/90 shrink-0"
+      className="rounded-[2px] p-[3px] border border-slate-200/80 shrink-0"
       style={{
         width: `${size}px`,
         height: `${size}px`,
@@ -70,16 +70,16 @@ export const CanvasQrWatermark: React.FC<CanvasQrWatermarkProps> = ({
   if (layout === "vertical") {
     return (
       <div
-        className={`pointer-events-none select-none flex flex-col items-start ${className}`}
+        className={`pointer-events-none select-none flex flex-col items-end ${className}`}
         style={{ opacity }}
         aria-label={`QR code for ${url}`}
       >
         {qrBox}
         {showCaption && (
           <span
-            className="mt-0.5 font-mono leading-none tracking-tight font-medium"
+            className="mt-1 font-mono leading-none tracking-wide font-medium"
             style={{
-              fontSize: "7px",
+              fontSize: "7.5px",
               color,
             }}
           >

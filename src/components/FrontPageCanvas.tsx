@@ -407,11 +407,11 @@ const FrontPageCanvasInner = forwardRef<HTMLDivElement, FrontPageCanvasProps>(
       >
         <CanvasQrWatermark
           url={SITE_QR_URL}
-          size={38}
-          color="#0f172a"
-          opacity={0.94}
+          size={58}
+          color="#1e293b"
+          opacity={0.68}
           showCaption={true}
-          layout="horizontal"
+          layout="vertical"
         />
       </RemovableSlot>
     );

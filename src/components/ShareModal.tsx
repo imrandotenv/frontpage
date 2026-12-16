@@ -106,18 +106,20 @@ export const ShareModal: React.FC<ShareModalProps> = ({
       aria-label="Share website link"
     >
       <div
-        className="fixed inset-0 bg-slate-950/50 transition-opacity"
+        className="fixed inset-0 bg-[#111827]/60 transition-opacity"
         onClick={onClose}
         aria-hidden="true"
       />
 
-      <div className="relative z-10 w-full sm:max-w-md bg-white border border-slate-200 rounded-t-2xl sm:rounded-2xl shadow-xl p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:pb-5 overscroll-contain max-h-[90dvh] overflow-y-auto">
+      <div className="relative z-10 w-full sm:max-w-md bg-[#FFFDF7] border-2 border-[#111827] rounded-t-2xl sm:rounded-2xl shadow-[6px_6px_0px_#111827] p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:pb-5 overscroll-contain max-h-[90dvh] overflow-y-auto">
         <div className="flex items-center justify-between mb-3.5">
-          <h3 className="text-sm font-semibold text-slate-900">Share Link</h3>
+          <h3 className="text-sm font-extrabold text-[#111827] tracking-tight">
+            Share Link
+          </h3>
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 flex items-center justify-center"
+            className="nb-btn w-8 h-8 bg-white text-[#111827] flex items-center justify-center"
             aria-label="Close share dialog"
           >
             <X className="w-4 h-4" />
@@ -126,27 +128,25 @@ export const ShareModal: React.FC<ShareModalProps> = ({
 
         {/* CR 1-Click Share Subject Setup Card */}
         {subjectShareUrl && (
-          <div className="rounded-xl border border-indigo-200/80 bg-indigo-50/55 p-3 mb-4 space-y-2">
-            <div className="flex items-start justify-between gap-2">
-              <div>
-                <div className="flex items-center gap-1.5 text-xs font-semibold text-indigo-950">
-                  <Users className="w-3.5 h-3.5 text-indigo-700 shrink-0" />
-                  <span>Classmate Subject Setup</span>
-                </div>
-                <p className="text-[11px] text-slate-600 mt-0.5 flex items-center gap-1">
-                  <ShieldCheck className="w-3 h-3 text-emerald-600 shrink-0" />
-                  <span>Pre-fills subject &amp; layout; excludes Name &amp; Roll No.</span>
-                </p>
+          <div className="bg-white border-2 border-[#111827] rounded-xl shadow-[3px_3px_0px_#111827] p-3 mb-4 space-y-2">
+            <div>
+              <div className="flex items-center gap-1.5 text-xs font-extrabold text-[#111827]">
+                <Users className="w-3.5 h-3.5 text-[#2563EB] shrink-0" />
+                <span>Classmate Subject Setup</span>
               </div>
+              <p className="text-[11px] text-slate-600 mt-0.5 flex items-center gap-1 font-medium">
+                <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                <span>Pre-fills subject &amp; layout; excludes Name &amp; Roll No.</span>
+              </p>
             </div>
 
             <button
               type="button"
               onClick={() => handleCopy("subject")}
-              className={`w-full min-h-[38px] px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors ${
+              className={`nb-btn w-full min-h-[38px] px-3 text-xs font-bold flex items-center justify-center gap-1.5 ${
                 copiedMode === "subject"
                   ? "bg-emerald-600 text-white"
-                  : "bg-[#1e1b4b] hover:bg-[#2d296b] text-white"
+                  : "bg-[#2563EB] text-white"
               }`}
             >
               {copiedMode === "subject" ? (
@@ -164,16 +164,16 @@ export const ShareModal: React.FC<ShareModalProps> = ({
           </div>
         )}
 
-        {/* Mode Switch when Subject Link available */}
+        {/* Mode Switch */}
         {subjectShareUrl && (
-          <div className="flex items-center gap-1 p-0.5 rounded-lg bg-slate-100 border border-slate-200 mb-3 text-[11px] font-medium">
+          <div className="flex items-center gap-1 p-1 rounded-xl bg-white border-2 border-[#111827] mb-3.5 text-[11px] font-bold">
             <button
               type="button"
               onClick={() => setShareMode("site")}
-              className={`flex-1 py-1.5 rounded-md transition-colors ${
+              className={`flex-1 py-1.5 rounded-lg transition-colors ${
                 shareMode === "site"
-                  ? "bg-white text-slate-900 shadow-2xs font-semibold"
-                  : "text-slate-600 hover:text-slate-900"
+                  ? "bg-[#FACC15] border-2 border-[#111827] text-[#111827]"
+                  : "text-slate-600 hover:text-[#111827] border-2 border-transparent"
               }`}
             >
               Website Link
@@ -181,10 +181,10 @@ export const ShareModal: React.FC<ShareModalProps> = ({
             <button
               type="button"
               onClick={() => setShareMode("subject")}
-              className={`flex-1 py-1.5 rounded-md transition-colors ${
+              className={`flex-1 py-1.5 rounded-lg transition-colors ${
                 shareMode === "subject"
-                  ? "bg-white text-slate-900 shadow-2xs font-semibold"
-                  : "text-slate-600 hover:text-slate-900"
+                  ? "bg-[#FACC15] border-2 border-[#111827] text-[#111827]"
+                  : "text-slate-600 hover:text-[#111827] border-2 border-transparent"
               }`}
             >
               Subject Link
@@ -193,25 +193,25 @@ export const ShareModal: React.FC<ShareModalProps> = ({
         )}
 
         {/* Link Preview Card */}
-        <div className="rounded-xl border border-slate-200 overflow-hidden bg-slate-50 mb-4">
-          <div className="aspect-[1200/630] w-full bg-slate-100 overflow-hidden border-b border-slate-200">
+        <div className="border-2 border-[#111827] rounded-xl overflow-hidden bg-white shadow-[3px_3px_0px_#111827] mb-4">
+          <div className="aspect-[1200/630] w-full bg-[#FFFDF7] overflow-hidden border-b-2 border-[#111827]">
             <img
-              src="/og-preview.png"
+              src="/og-covercraft.png"
               alt={`${SITE_NAME} Link Preview`}
               className="w-full h-full object-cover"
             />
           </div>
           <div className="p-3 bg-white">
-            <div className="flex items-center gap-1 text-[11px] font-mono text-slate-500 mb-0.5">
+            <div className="flex items-center gap-1 text-[11px] font-mono font-bold text-[#2563EB] mb-0.5">
               <span>{SITE_DOMAIN}</span>
               <ExternalLink className="w-3 h-3" />
             </div>
-            <div className="text-xs font-semibold text-slate-900">
+            <div className="text-xs font-extrabold text-[#111827]">
               {shareMode === "subject"
                 ? `${SITE_NAME} — Shared Subject Cover Setup`
                 : `${SITE_NAME} — Assignment & Lab Cover Page Maker`}
             </div>
-            <p className="text-[11px] text-slate-500 mt-0.5 line-clamp-2">
+            <p className="text-[11px] text-slate-600 mt-0.5 line-clamp-2 font-medium">
               {shareMode === "subject"
                 ? "Subject, semester, and template pre-filled — just enter your Name & Roll No."
                 : "Create print-ready A4 college cover sheets without Word formatting headaches."}
@@ -219,23 +219,23 @@ export const ShareModal: React.FC<ShareModalProps> = ({
           </div>
         </div>
 
-        {/* Copy Link Bar */}
-        <div className="flex items-center gap-2 p-1 rounded-lg border border-slate-200 bg-slate-50 mb-4">
+        {/* URL Copy Row */}
+        <div className="flex items-center gap-2 p-1.5 rounded-xl border-2 border-[#111827] bg-white shadow-[2px_2px_0px_#111827] mb-4">
           <input
             type="text"
             readOnly
             value={activeUrl}
             aria-label={shareMode === "subject" ? "Subject Setup URL" : "Website URL"}
             onClick={(e) => e.currentTarget.select()}
-            className="flex-1 bg-transparent px-2.5 py-1.5 text-xs font-mono text-slate-700 focus:outline-none min-w-0"
+            className="min-w-0 flex-1 bg-transparent px-2 py-1 text-xs sm:text-sm font-mono font-semibold text-[#111827] truncate focus:outline-none"
           />
           <button
             type="button"
             onClick={() => handleCopy(shareMode)}
-            className={`min-h-[38px] px-3.5 rounded-md text-xs font-semibold flex items-center gap-1.5 shrink-0 ${
+            className={`nb-btn min-h-[38px] px-3 text-xs font-bold flex items-center gap-1.5 shrink-0 ${
               copiedMode === shareMode
                 ? "bg-emerald-600 text-white"
-                : "bg-[#1e1b4b] hover:bg-[#2d296b] text-white"
+                : "bg-[#FACC15] text-[#111827]"
             }`}
           >
             {copiedMode === shareMode ? (
@@ -254,14 +254,15 @@ export const ShareModal: React.FC<ShareModalProps> = ({
 
         {/* QR + Share Actions */}
         <div className="flex items-center gap-3">
-          <div className="rounded-xl border border-slate-200 bg-slate-50 p-2.5 flex flex-col items-center justify-center shrink-0">
+          <div className="rounded-xl border-2 border-[#111827] bg-white shadow-[2px_2px_0px_#111827] p-2.5 flex flex-col items-center justify-center shrink-0">
             <CanvasQrWatermark
               url={activeUrl}
               size={58}
-              opacity={0.9}
+              opacity={0.95}
               showCaption={false}
+              layout="vertical"
             />
-            <span className="text-[10px] font-mono text-slate-500 mt-1">
+            <span className="text-[10px] font-mono font-bold text-[#111827] mt-1">
               Scan QR
             </span>
           </div>
@@ -271,7 +272,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
               <button
                 type="button"
                 onClick={handleNativeShare}
-                className="w-full min-h-[40px] px-3 rounded-lg bg-[#1e1b4b] hover:bg-[#2d296b] text-white text-xs font-semibold flex items-center justify-center gap-2"
+                className="nb-btn w-full min-h-[40px] px-3 bg-[#2563EB] text-white text-xs font-bold flex items-center justify-center gap-2"
               >
                 <Share2 className="w-3.5 h-3.5" />
                 <span>Share via Device</span>
@@ -286,7 +287,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
               )}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full min-h-[40px] px-3 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold flex items-center justify-center border border-slate-200"
+              className="nb-btn w-full min-h-[40px] px-3 bg-[#34D399] text-[#111827] text-xs font-bold flex items-center justify-center"
             >
               Share on WhatsApp
             </a>
