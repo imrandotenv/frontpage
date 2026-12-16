@@ -290,7 +290,7 @@ function SheetFooterWithQr({
         className="w-auto shrink-0"
         {...slotCommon}
       >
-        <div className="flex items-center gap-2.5 shrink-0 opacity-65">
+        <div className="flex items-center gap-2.5 shrink-0 opacity-60">
           <div className="flex flex-col items-end leading-tight text-right">
             <span className="text-[7px] uppercase tracking-widest text-slate-500">
               CREATE YOURS AT
@@ -302,7 +302,7 @@ function SheetFooterWithQr({
           <div className="bg-white/90 p-1 rounded border border-slate-200/70">
             <CanvasQrWatermark
               url={SITE_QR_URL}
-              size={56}
+              size={54}
               color="#334155"
               opacity={1}
               showCaption={false}
@@ -316,8 +316,7 @@ function SheetFooterWithQr({
 }
 
 const DEFAULT_COLLEGE = "SANAKA EDUCATIONAL TRUST'S GROUP OF INSTITUTIONS";
-const DEFAULT_AFFILIATION =
-  "(FORMERLY KNOWN AS INSTITUTE OF ENGINEERING & INDUSTRIAL TECHNOLOGY) • AFFILIATED TO M.A.K.A.U.T";
+const DEFAULT_AFFILIATION = "AFFILIATED TO M.A.K.A.U.T";
 
 const FrontPageCanvasInner = forwardRef<HTMLDivElement, FrontPageCanvasProps>(
   (
@@ -2072,7 +2071,7 @@ const FrontPageCanvasInner = forwardRef<HTMLDivElement, FrontPageCanvasProps>(
                       className="w-auto shrink-0"
                       {...slotCommon}
                     >
-                      <div className="flex items-center gap-2.5 shrink-0 opacity-65">
+                      <div className="flex items-center gap-2.5 shrink-0 opacity-60">
                         <div className="flex flex-col items-end leading-tight text-right">
                           <span className="text-[7px] uppercase tracking-widest text-slate-500">
                             CREATE YOURS AT
@@ -2084,7 +2083,7 @@ const FrontPageCanvasInner = forwardRef<HTMLDivElement, FrontPageCanvasProps>(
                         <div className="bg-white/90 p-1 rounded border border-slate-200/70">
                           <CanvasQrWatermark
                             url={SITE_QR_URL}
-                            size={56}
+                            size={54}
                             color="#334155"
                             opacity={1}
                             showCaption={false}

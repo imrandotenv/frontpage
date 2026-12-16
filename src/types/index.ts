@@ -168,7 +168,7 @@ export const DEFAULT_FORM_DATA: StudentFormData = {
   fontSize: 'normal',
   signatures: 'show',
   collegeName: "SANAKA EDUCATIONAL TRUST'S GROUP OF INSTITUTIONS",
-  affiliation: "(FORMERLY KNOWN AS INSTITUTE OF ENGINEERING & INDUSTRIAL TECHNOLOGY) • AFFILIATED TO M.A.K.A.U.T",
+  affiliation: "AFFILIATED TO M.A.K.A.U.T",
   hiddenElements: [],
   exportQuality: 'standard',
 };
