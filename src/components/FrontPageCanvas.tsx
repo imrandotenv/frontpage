@@ -255,6 +255,61 @@ function EditableText({
   );
 }
 
+function SheetFooterWithQr({
+  showFooter,
+  showQr,
+  slotCommon,
+  leftContent,
+  className = "",
+}: {
+  showFooter: boolean;
+  showQr: boolean;
+  slotCommon: Omit<RemovableSlotProps, "slotId" | "elementKey" | "label" | "children">;
+  leftContent: React.ReactNode;
+  className?: string;
+}) {
+  if (!showFooter && !showQr) return null;
+  return (
+    <div
+      className={`mt-auto pt-3 border-t border-slate-200 flex items-end justify-between gap-4 ${className}`}
+    >
+      <RemovableSlot
+        slotId="footer"
+        label="Footer"
+        tier="section"
+        className="flex-1 min-w-0 text-[8.5px] text-slate-500 font-medium uppercase tracking-wider"
+        {...slotCommon}
+      >
+        {leftContent}
+      </RemovableSlot>
+
+      <RemovableSlot
+        slotId="qrWatermark"
+        label="QR Code"
+        tier="leaf"
+        className="w-auto shrink-0"
+        {...slotCommon}
+      >
+        <div className="opacity-80 flex flex-col items-end">
+          <div className="bg-white p-1 border border-slate-200/70 rounded-[2px]">
+            <CanvasQrWatermark
+              url={SITE_QR_URL}
+              size={88}
+              color="#0F172A"
+              opacity={1}
+              showCaption={false}
+              layout="vertical"
+            />
+          </div>
+          <span className="mt-1 font-mono text-[9px] leading-none tracking-tight text-slate-600 font-medium">
+            covercraft.ceimran.in
+          </span>
+        </div>
+      </RemovableSlot>
+    </div>
+  );
+}
+
 const DEFAULT_COLLEGE = "SANAKA EDUCATIONAL TRUST'S GROUP OF INSTITUTIONS";
 const DEFAULT_AFFILIATION =
   "(FORMERLY KNOWN AS INSTITUTE OF ENGINEERING & INDUSTRIAL TECHNOLOGY) • AFFILIATED TO M.A.K.A.U.T";
@@ -397,24 +452,11 @@ const FrontPageCanvasInner = forwardRef<HTMLDivElement, FrontPageCanvasProps>(
       onRemove: onRemoveElement,
     };
 
-    const exportQr = (
-      <RemovableSlot
-        slotId="qrWatermark"
-        label="QR Code"
-        tier="leaf"
-        className="w-auto shrink-0"
-        {...slotCommon}
-      >
-        <CanvasQrWatermark
-          url={SITE_QR_URL}
-          size={58}
-          color="#1e293b"
-          opacity={0.68}
-          showCaption={true}
-          layout="vertical"
-        />
-      </RemovableSlot>
-    );
+    const footerProps = {
+      showFooter: isVisible("footer"),
+      showQr: isVisible("qrWatermark"),
+      slotCommon,
+    };
 
     const isDefaultAffiliation =
       !data.affiliation?.trim() || data.affiliation.trim() === DEFAULT_AFFILIATION;
@@ -707,15 +749,10 @@ const FrontPageCanvasInner = forwardRef<HTMLDivElement, FrontPageCanvasProps>(
                   </RemovableSlot>
                 )}
 
-                {(isVisible("qrWatermark") || isVisible("footer")) && (
-                  <div className="pt-2.5 border-t border-slate-200 flex items-center justify-between text-[8px] text-slate-400 font-medium uppercase tracking-wider gap-4">
-                    <RemovableSlot
-                      slotId="footer"
-                      label="Footer"
-                      tier="section"
-                      className="flex-1 flex items-center gap-2 min-w-0"
-                      {...slotCommon}
-                    >
+                <SheetFooterWithQr
+                  {...footerProps}
+                  leftContent={
+                    <div className="flex items-center gap-2 min-w-0">
                       <span className="truncate">
                         {formatText(data.collegeName || "SANAKA GROUP OF INSTITUTIONS")}
                       </span>
@@ -726,10 +763,9 @@ const FrontPageCanvasInner = forwardRef<HTMLDivElement, FrontPageCanvasProps>(
                           ghost: "2025-2026",
                         })}
                       </span>
-                    </RemovableSlot>
-                    {exportQr}
-                  </div>
-                )}
+                    </div>
+                  }
+                />
               </div>
             </main>
           </div>
@@ -985,15 +1021,10 @@ const FrontPageCanvasInner = forwardRef<HTMLDivElement, FrontPageCanvasProps>(
                 </RemovableSlot>
               )}
 
-              {(isVisible("qrWatermark") || isVisible("footer")) && (
-                <div className="pt-2.5 border-t border-slate-200 flex justify-between items-center text-[8px] font-mono text-slate-400 uppercase tracking-wider gap-4">
-                  <RemovableSlot
-                    slotId="footer"
-                    label="Footer"
-                    tier="section"
-                    className="flex-1 flex items-center gap-2"
-                    {...slotCommon}
-                  >
+              <SheetFooterWithQr
+                {...footerProps}
+                leftContent={
+                  <div className="flex items-center gap-2 font-mono">
                     <span>
                       ACADEMIC SESSION{" "}
                       {editField("modern-ftr-sess", "session", data.session, {
@@ -1010,10 +1041,9 @@ const FrontPageCanvasInner = forwardRef<HTMLDivElement, FrontPageCanvasProps>(
                         </span>
                       </>
                     )}
-                  </RemovableSlot>
-                  {exportQr}
-                </div>
-              )}
+                  </div>
+                }
+              />
             </div>
           </div>
         )}
@@ -1273,25 +1303,17 @@ const FrontPageCanvasInner = forwardRef<HTMLDivElement, FrontPageCanvasProps>(
                 </RemovableSlot>
               )}
 
-              {(isVisible("qrWatermark") || isVisible("footer")) && (
-                <div className="flex items-center justify-between pt-2 border-t border-slate-200 gap-4">
-                  <RemovableSlot
-                    slotId="footer"
-                    label="Footer"
-                    tier="section"
-                    className="w-auto"
-                    {...slotCommon}
-                  >
-                    <span className="text-[8px] font-mono text-slate-400 uppercase tracking-wider block">
-                      LAB RECORD • ACADEMIC SESSION{" "}
-                      {editField("lab-ftr-sess", "session", data.session, {
-                        ghost: "2025-2026",
-                      })}
-                    </span>
-                  </RemovableSlot>
-                  {exportQr}
-                </div>
-              )}
+              <SheetFooterWithQr
+                {...footerProps}
+                leftContent={
+                  <span className="font-mono block">
+                    LAB RECORD • ACADEMIC SESSION{" "}
+                    {editField("lab-ftr-sess", "session", data.session, {
+                      ghost: "2025-2026",
+                    })}
+                  </span>
+                }
+              />
             </div>
           </div>
         )}
@@ -1520,25 +1542,17 @@ const FrontPageCanvasInner = forwardRef<HTMLDivElement, FrontPageCanvasProps>(
                     </RemovableSlot>
                   )}
 
-                  {(isVisible("qrWatermark") || isVisible("footer")) && (
-                    <div className="flex items-center justify-between pt-2 border-t border-slate-200 gap-4">
-                      <RemovableSlot
-                        slotId="footer"
-                        label="Footer"
-                        tier="section"
-                        className="w-auto"
-                        {...slotCommon}
-                      >
-                        <span className="text-[8px] font-serif text-slate-400 uppercase tracking-wider block">
-                          ACADEMIC SESSION{" "}
-                          {editField("min-ftr-sess", "session", data.session, {
-                            ghost: "2025-2026",
-                          })}
-                        </span>
-                      </RemovableSlot>
-                      {exportQr}
-                    </div>
-                  )}
+                  <SheetFooterWithQr
+                    {...footerProps}
+                    leftContent={
+                      <span className="font-serif block">
+                        ACADEMIC SESSION{" "}
+                        {editField("min-ftr-sess", "session", data.session, {
+                          ghost: "2025-2026",
+                        })}
+                      </span>
+                    }
+                  />
                 </div>
               </div>
             </div>
@@ -1787,31 +1801,23 @@ const FrontPageCanvasInner = forwardRef<HTMLDivElement, FrontPageCanvasProps>(
                   </RemovableSlot>
                 )}
 
-                {(isVisible("qrWatermark") || isVisible("footer")) && (
-                  <div className="flex items-center justify-between pt-2 border-t border-slate-200 gap-4">
-                    <RemovableSlot
-                      slotId="footer"
-                      label="Footer"
-                      tier="section"
-                      className="w-auto"
-                      {...slotCommon}
-                    >
-                      <span className="text-[8px] text-slate-400 uppercase tracking-wider block">
-                        {isVisible("course")
-                          ? editField("tech-ftr-course", "course", data.course, {
-                              ghost: "B.TECH",
-                            })
-                          : ""}{" "}
-                        {isVisible("course") && isVisible("session") ? "• " : ""}
-                        ACADEMIC SESSION{" "}
-                        {editField("tech-ftr-sess", "session", data.session, {
-                          ghost: "2025-2026",
-                        })}
-                      </span>
-                    </RemovableSlot>
-                    {exportQr}
-                  </div>
-                )}
+                <SheetFooterWithQr
+                  {...footerProps}
+                  leftContent={
+                    <span className="block">
+                      {isVisible("course")
+                        ? editField("tech-ftr-course", "course", data.course, {
+                            ghost: "B.TECH",
+                          })
+                        : ""}{" "}
+                      {isVisible("course") && isVisible("session") ? "• " : ""}
+                      ACADEMIC SESSION{" "}
+                      {editField("tech-ftr-sess", "session", data.session, {
+                        ghost: "2025-2026",
+                      })}
+                    </span>
+                  }
+                />
               </div>
             </div>
           </div>
@@ -2058,7 +2064,29 @@ const FrontPageCanvasInner = forwardRef<HTMLDivElement, FrontPageCanvasProps>(
                         </div>
                       </RemovableSlot>
                     )}
-                    {exportQr}
+                    <RemovableSlot
+                      slotId="qrWatermark"
+                      label="QR Code"
+                      tier="leaf"
+                      className="w-auto shrink-0"
+                      {...slotCommon}
+                    >
+                      <div className="opacity-80 flex flex-col items-end">
+                        <div className="bg-white p-1 border border-slate-200/70 rounded-[2px]">
+                          <CanvasQrWatermark
+                            url={SITE_QR_URL}
+                            size={88}
+                            color="#0F172A"
+                            opacity={1}
+                            showCaption={false}
+                            layout="vertical"
+                          />
+                        </div>
+                        <span className="mt-1 font-mono text-[9px] leading-none tracking-tight text-slate-600 font-medium">
+                          covercraft.ceimran.in
+                        </span>
+                      </div>
+                    </RemovableSlot>
                   </div>
                 )}
               </div>

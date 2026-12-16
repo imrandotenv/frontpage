@@ -2,7 +2,6 @@
 
 import React, { useMemo } from "react";
 import QRCode from "qrcode";
-import { SITE_DOMAIN, SITE_QR_URL } from "@/constants/site";
 
 interface CanvasQrWatermarkProps {
   url?: string;
@@ -19,16 +18,16 @@ interface CanvasQrWatermarkProps {
  * synchronously so html-to-image, jsPDF, and browser print render it crisply.
  */
 export const CanvasQrWatermark: React.FC<CanvasQrWatermarkProps> = ({
-  url = SITE_QR_URL,
-  size = 58,
-  color = "#1e293b",
-  opacity = 0.68,
+  url = "https://covercraft.ceimran.in",
+  size = 88,
+  color = "#0F172A",
+  opacity = 1,
   className = "",
-  showCaption = true,
+  showCaption = false,
   layout = "vertical",
 }) => {
   const { pathData, moduleCount } = useMemo(() => {
-    const qr = QRCode.create(url, { errorCorrectionLevel: "M" });
+    const qr = QRCode.create(url, { errorCorrectionLevel: "L" });
     const count = qr.modules.size;
     const data = qr.modules.data;
     const paths: string[] = [];
@@ -47,43 +46,44 @@ export const CanvasQrWatermark: React.FC<CanvasQrWatermarkProps> = ({
     };
   }, [url]);
 
-  const qrBox = (
-    <div
-      className="rounded-[2px] p-[3px] border border-slate-200/80 shrink-0"
-      style={{
-        width: `${size}px`,
-        height: `${size}px`,
-        backgroundColor: "#ffffff",
-      }}
+  const margin = 1;
+  const vbSize = moduleCount + margin * 2;
+
+  const qrSvg = (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width={size}
+      height={size}
+      viewBox={`${-margin} ${-margin} ${vbSize} ${vbSize}`}
+      shapeRendering="crispEdges"
+      className="block shrink-0"
+      style={{ backgroundColor: "#FFFFFF" }}
     >
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        viewBox={`0 0 ${moduleCount} ${moduleCount}`}
-        shapeRendering="crispEdges"
-        className="w-full h-full block"
-      >
-        <path d={pathData} fill={color} />
-      </svg>
-    </div>
+      <rect
+        x={-margin}
+        y={-margin}
+        width={vbSize}
+        height={vbSize}
+        fill="#FFFFFF"
+      />
+      <path d={pathData} fill={color} />
+    </svg>
   );
 
-  if (layout === "vertical") {
+  if (layout === "horizontal") {
     return (
       <div
-        className={`pointer-events-none select-none flex flex-col items-end ${className}`}
+        className={`pointer-events-none select-none inline-flex items-center gap-2 ${className}`}
         style={{ opacity }}
         aria-label={`QR code for ${url}`}
       >
-        {qrBox}
+        {qrSvg}
         {showCaption && (
           <span
-            className="mt-1 font-mono leading-none tracking-wide font-medium"
-            style={{
-              fontSize: "7.5px",
-              color,
-            }}
+            className="font-mono font-bold tracking-tight"
+            style={{ fontSize: "9px", color }}
           >
-            {SITE_DOMAIN}
+            covercraft.ceimran.in
           </span>
         )}
       </div>
@@ -92,26 +92,18 @@ export const CanvasQrWatermark: React.FC<CanvasQrWatermarkProps> = ({
 
   return (
     <div
-      className={`pointer-events-none select-none inline-flex items-center gap-2 ${className}`}
+      className={`pointer-events-none select-none flex flex-col items-end ${className}`}
       style={{ opacity }}
       aria-label={`QR code for ${url}`}
     >
-      {qrBox}
+      {qrSvg}
       {showCaption && (
-        <div className="flex flex-col leading-tight font-mono text-left">
-          <span
-            className="uppercase tracking-wider text-slate-400 font-medium"
-            style={{ fontSize: "6.5px", lineHeight: "1.15" }}
-          >
-            MADE WITH COVERCRAFT
-          </span>
-          <span
-            className="font-bold tracking-tight"
-            style={{ fontSize: "7.5px", lineHeight: "1.2", color }}
-          >
-            {SITE_DOMAIN}
-          </span>
-        </div>
+        <span
+          className="mt-1 font-mono leading-none tracking-tight font-medium"
+          style={{ fontSize: "9px", color }}
+        >
+          covercraft.ceimran.in
+        </span>
       )}
     </div>
   );
