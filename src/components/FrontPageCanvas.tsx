@@ -271,13 +271,13 @@ function SheetFooterWithQr({
   if (!showFooter && !showQr) return null;
   return (
     <div
-      className={`mt-auto pt-3 border-t border-slate-200 flex items-end justify-between gap-4 ${className}`}
+      className={`mt-auto pt-3 border-t border-slate-200/80 flex items-center justify-between gap-4 ${className}`}
     >
       <RemovableSlot
         slotId="footer"
         label="Footer"
         tier="section"
-        className="flex-1 min-w-0 text-[8.5px] text-slate-500 font-medium uppercase tracking-wider"
+        className="flex-1 min-w-0"
         {...slotCommon}
       >
         {leftContent}
@@ -290,20 +290,25 @@ function SheetFooterWithQr({
         className="w-auto shrink-0"
         {...slotCommon}
       >
-        <div className="opacity-80 flex flex-col items-end">
-          <div className="bg-white p-1 border border-slate-200/70 rounded-[2px]">
+        <div className="flex items-center gap-2.5 shrink-0 opacity-65">
+          <div className="flex flex-col items-end leading-tight text-right">
+            <span className="text-[7px] uppercase tracking-widest text-slate-500">
+              CREATE YOURS AT
+            </span>
+            <span className="text-[8.5px] font-mono font-semibold text-slate-700">
+              covercraft.ceimran.in
+            </span>
+          </div>
+          <div className="bg-white/90 p-1 rounded border border-slate-200/70">
             <CanvasQrWatermark
               url={SITE_QR_URL}
-              size={88}
-              color="#0F172A"
+              size={56}
+              color="#334155"
               opacity={1}
               showCaption={false}
               layout="vertical"
             />
           </div>
-          <span className="mt-1 font-mono text-[9px] leading-none tracking-tight text-slate-600 font-medium">
-            covercraft.ceimran.in
-          </span>
         </div>
       </RemovableSlot>
     </div>
@@ -529,10 +534,7 @@ const FrontPageCanvasInner = forwardRef<HTMLDivElement, FrontPageCanvasProps>(
                     </h1>
                     {isDefaultAffiliation ? (
                       <>
-                        <p className="text-[#38335b] font-bold text-[10.5px] leading-tight tracking-tight uppercase mt-1">
-                          (FORMERLY KNOWN AS INSTITUTE OF ENGINEERING &amp; INDUSTRIAL TECHNOLOGY)
-                        </p>
-                        <p className="text-[#38335b] font-bold text-[11px] leading-tight tracking-wide uppercase mt-0.5">
+                        <p className="text-[#38335b] font-bold text-[11px] leading-tight tracking-wide uppercase mt-1">
                           A UNIT OF SANAKA EDUCATIONAL TRUST
                         </p>
                         <p className="text-[#de931f] font-black text-[10.5px] leading-tight tracking-wider uppercase mt-1">
@@ -752,12 +754,11 @@ const FrontPageCanvasInner = forwardRef<HTMLDivElement, FrontPageCanvasProps>(
                 <SheetFooterWithQr
                   {...footerProps}
                   leftContent={
-                    <div className="flex items-center gap-2 min-w-0">
-                      <span className="truncate">
-                        {formatText(data.collegeName || "SANAKA GROUP OF INSTITUTIONS")}
+                    <div className="flex flex-col">
+                      <span className="text-[9.5px] font-semibold tracking-wider text-slate-600 uppercase leading-tight">
+                        {formatText(data.collegeName || DEFAULT_COLLEGE)}
                       </span>
-                      <span>•</span>
-                      <span className="shrink-0">
+                      <span className="text-[8.5px] tracking-widest text-slate-400 uppercase mt-0.5">
                         ACADEMIC SESSION{" "}
                         {editField("classic-ftr-sess", "session", data.session, {
                           ghost: "2025-2026",
@@ -2071,20 +2072,25 @@ const FrontPageCanvasInner = forwardRef<HTMLDivElement, FrontPageCanvasProps>(
                       className="w-auto shrink-0"
                       {...slotCommon}
                     >
-                      <div className="opacity-80 flex flex-col items-end">
-                        <div className="bg-white p-1 border border-slate-200/70 rounded-[2px]">
+                      <div className="flex items-center gap-2.5 shrink-0 opacity-65">
+                        <div className="flex flex-col items-end leading-tight text-right">
+                          <span className="text-[7px] uppercase tracking-widest text-slate-500">
+                            CREATE YOURS AT
+                          </span>
+                          <span className="text-[8.5px] font-mono font-semibold text-slate-700">
+                            covercraft.ceimran.in
+                          </span>
+                        </div>
+                        <div className="bg-white/90 p-1 rounded border border-slate-200/70">
                           <CanvasQrWatermark
                             url={SITE_QR_URL}
-                            size={88}
-                            color="#0F172A"
+                            size={56}
+                            color="#334155"
                             opacity={1}
                             showCaption={false}
                             layout="vertical"
                           />
                         </div>
-                        <span className="mt-1 font-mono text-[9px] leading-none tracking-tight text-slate-600 font-medium">
-                          covercraft.ceimran.in
-                        </span>
                       </div>
                     </RemovableSlot>
                   </div>

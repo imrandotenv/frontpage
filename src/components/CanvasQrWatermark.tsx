@@ -19,8 +19,8 @@ interface CanvasQrWatermarkProps {
  */
 export const CanvasQrWatermark: React.FC<CanvasQrWatermarkProps> = ({
   url = "https://covercraft.ceimran.in",
-  size = 88,
-  color = "#0F172A",
+  size = 56,
+  color = "#334155",
   opacity = 1,
   className = "",
   showCaption = false,
